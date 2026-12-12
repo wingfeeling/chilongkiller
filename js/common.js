@@ -140,7 +140,7 @@ function shaper(out, amount = 1) { const w = ac.createWaveShaper(); w.curve = di
 const SAMPLE_FILES = {
   fireLaunch: 'audio/sfx/fire-launch.mp3', fireLoop: 'audio/sfx/fire-loop.mp3', boom: 'audio/sfx/explosion.mp3',
   sword: 'audio/sfx/sword-draw.mp3', swordLoop: 'audio/sfx/sword-fly.mp3',
-  battle: 'audio/battle-wuxia.mp3',
+  battle: 'audio/battle-mountain-king.mp3',
 };
 const BUF = {}; export const loadedSounds = () => Object.keys(BUF); let loading = false;
 function loadSamples() {
@@ -169,14 +169,15 @@ function sample(name, pos, { ref = 2, roll = 1.1, gain = 1, loop = false, rate =
   };
 }
 
-/* ---------- 戰鬥配樂：原創武俠風（笛子、琵琶、二胡、弦樂、戰鼓），無縫循環 ---------- */
-const BATTLE_LOOP_START = 5.42;   // 前奏只播一次，之後從這裡循環
+/* ---------- 戰鬥配樂：葛利格《山魔王的大殿》（Musopen 交響樂團，公眾領域錄音），無縫循環 ---------- */
+// 檔案＝原曲 1:26 起的漸強段當前奏（只播一次），再接全團最激烈的段落（已做好接縫交叉淡化）不斷循環
+const BATTLE_LOOP_START = 16.863991, BATTLE_LOOP_END = 43.752993;
 export const BattleMusic = {
   want: false, src: null, gain: null, vol: 0.55,
   start() {
     this.want = true; if (!ac || this.src || !BUF.battle) return;
     const t = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain();
-    s.buffer = BUF.battle; s.loop = true; s.loopStart = BATTLE_LOOP_START; s.loopEnd = BUF.battle.duration;
+    s.buffer = BUF.battle; s.loop = true; s.loopStart = BATTLE_LOOP_START; s.loopEnd = Math.min(BATTLE_LOOP_END, BUF.battle.duration);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(this.vol, t + 1.5);
     s.connect(g); g.connect(master); s.start(t); this.src = s; this.gain = g;
   },

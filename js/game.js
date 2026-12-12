@@ -54,7 +54,20 @@ $('guest').onclick = () => { initAudio(); enterHome({ name: '訪客', fb: false 
 $('logout').onclick = async () => { if (user?.fb && fb) await fb.au.signOut(fb.auth); user = null; show('loginScr'); };
 $('replayStory').onclick = () => { initAudio(); startStory(); };
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('show', s.id === id);  document.body.classList.toggle('story', id === 'storyScr'); }
-function enterHome(u) { user = u; $('who').textContent = '斬龍者：' + u.name; startStory(); }
+function enterHome(u) { if (!gateOK) { pendingUser = u; return; } user = u; $('who').textContent = '斬龍者：' + u.name; startStory(); }
+
+/* ================= 開始前：安全須知＋免責聲明（勾選同意才能開始，同一個分頁只問一次） ================= */
+let gateOK = false, pendingUser = null;
+try { gateOK = sessionStorage.getItem('chilong-gate') === '1'; } catch {}
+if (gateOK) $('gate').classList.remove('show');
+$('gateChk').onchange = () => { $('gateOk').disabled = !$('gateChk').checked; $('gateMsg').textContent = ''; };
+$('gateOk').onclick = () => {
+  if (!$('gateChk').checked) return;
+  gateOK = true; try { sessionStorage.setItem('chilong-gate', '1'); } catch {}
+  $('gate').classList.remove('show');
+  if (pendingUser) { const u = pendingUser; pendingUser = null; initAudio(); enterHome(u); }
+};
+$('gateNo').onclick = () => { $('gateChk').checked = false; $('gateOk').disabled = true; $('gateMsg').textContent = '需要同意安全須知與免責聲明才能開始遊戲。你可以直接關閉這個網頁。'; };
 function toHome() {
   show('homeScr'); checkMic();
   const hp = S.maxHP;

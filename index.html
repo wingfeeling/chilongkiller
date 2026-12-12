@@ -221,6 +221,29 @@ canvas.gl{position:fixed;inset:0;width:100%;height:100%;display:none;touch-actio
 #micHelp p,#micHelp li{font-size:15px;line-height:1.7}
 #micHelp ol{margin:8px 0 16px;padding-left:1.4em}
 #micHelp .act{display:flex;flex-direction:column;gap:10px}
+/* ---------- 開始前：安全須知＋免責聲明（必須確認） ---------- */
+#gate{position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));background:rgba(5,3,3,.92)}
+#gate.show{display:flex}
+#gate .box{max-width:480px;width:100%;margin:auto;background:var(--ink-2);border:1px solid var(--gold);border-radius:8px;padding:22px 20px 18px;color:var(--paper)}
+#gate h2{margin:0 0 4px;font-family:var(--serif);font-weight:900;font-size:24px;color:var(--gold-hi);letter-spacing:.06em}
+#gate .sub{margin:0 0 14px;font-size:13px;color:var(--paper-dim)}
+.safety{border:2px solid var(--cinnabar-hi);background:rgba(200,32,28,.14);border-radius:6px;padding:14px 14px 10px;margin:0 0 14px}
+.safety h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:900;font-size:19px;color:#ffd9cf;letter-spacing:.06em}
+.safety h3::before{content:"⚠";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--cinnabar-hi);color:#fff;font-size:16px;flex:none}
+.safety ul{margin:0;padding:0;list-style:none}
+.safety li{position:relative;padding:6px 0 6px 22px;font-size:15px;line-height:1.6;border-top:1px dashed rgba(255,120,100,.25)}
+.safety li:first-child{border-top:0}
+.safety li::before{content:"●";position:absolute;left:4px;top:7px;font-size:10px;color:var(--cinnabar-hi)}
+.safety li b{color:#fff}
+.disclaimer{border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-height:34vh;overflow-y:auto;background:#0a0807;margin:0 0 14px}
+.disclaimer h3{margin:0 0 6px;font-size:16px;color:var(--gold-hi)}
+.disclaimer ol{margin:0;padding-left:1.3em}
+.disclaimer li{font-size:13px;line-height:1.7;color:var(--paper-dim);margin:2px 0}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6;margin:0 0 10px;cursor:pointer}
+.agree input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--gold)}
+#gate .act{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+#gate .err{min-height:0}
+#homeScr .safety{margin-top:22px}
 .sitecopy{position:fixed;left:0;right:0;bottom:calc(4px + var(--safe-b));z-index:20;text-align:center;font-size:11px;color:rgba(255,240,210,.5);pointer-events:none;letter-spacing:.06em}
 body.playing .sitecopy,body.story .sitecopy{display:none}
 /* ---------- 首頁主視覺：滅邪劍、劍鞘、九評共產黨（img/hero.jpg）＋會動的金光 ---------- */
@@ -269,6 +292,44 @@ body.playing .sitecopy,body.story .sitecopy{display:none}
 </style>
 </head>
 <body>
+
+<!-- 開始前：安全須知＋免責聲明，必須勾選同意才能開始 -->
+<div id="gate" class="show" role="dialog" aria-modal="true" aria-labelledby="gateT">
+  <div class="box">
+    <h2 id="gateT">開始前，請先閱讀</h2>
+    <p class="sub">赤龍斬是用手機鏡頭在真實環境裡進行的 AR 遊戲，請先確認以下事項。</p>
+    <section class="safety" aria-labelledby="gateSafeT">
+      <h3 id="gateSafeT">安全須知</h3>
+      <ul>
+        <li><b>先清出空曠的場地</b>：身邊至少 2 公尺內沒有人、家具、牆角、玻璃或寵物。</li>
+        <li><b>不要在危險地點玩</b>：馬路、停車場、樓梯、陽台、水邊、月台、施工處或人多的地方都不行。</li>
+        <li><b>原地轉身就好，不要邊走邊看手機</b>；要移動時先放下手機，看清楚地面再走。</li>
+        <li><b>閃火球時小步移動</b>，不要奔跑、跳躍或突然後退，小心絆倒或撞到東西。</li>
+        <li><b>兒童請由大人陪同</b>；覺得頭暈、眼睛累、不舒服就立刻停下休息。</li>
+        <li><b>對閃光敏感或有癲癇病史者請勿遊玩</b>：遊戲有火光、爆炸閃光與畫面震動。</li>
+        <li>注意音量，戴耳機時仍要聽得見周遭聲音；手機發燙或電量太低時請先暫停。</li>
+      </ul>
+    </section>
+    <section class="disclaimer" aria-labelledby="gateDiscT" tabindex="0">
+      <h3 id="gateDiscT">免責聲明</h3>
+      <ol>
+        <li>本遊戲需要玩家在真實空間中轉身、移動。遊玩時請自行注意周遭環境與人身安全；因遊玩而發生的跌倒、碰撞、受傷、財物或手機損壞等，由玩家自行負責，本遊戲製作者不負任何賠償責任。</li>
+        <li>未成年人請在父母或監護人同意並陪同下遊玩，由監護人負責看顧。</li>
+        <li>遊戲會使用手機鏡頭（AR 定位）與麥克風（喊「御劍術」）。鏡頭畫面只用於在手機上即時顯示與定位，本遊戲不會錄影或保存；語音辨識由瀏覽器提供，可能依瀏覽器的設定把語音送到其服務處理。不想使用麥克風，可以改按畫面上的「御劍術」按鈕。</li>
+        <li>遊戲中的邪龍、戰鬥與特效為藝術創作與象徵表現；故事內容表達製作者對真實事件的觀點。</li>
+        <li>遊戲中的外部連結（如「法輪功大事記」「九評共產黨」）連到第三方網站，其內容由各該網站負責。</li>
+        <li>本遊戲依現狀提供，可能因手機型號、瀏覽器或網路狀況而無法正常執行，製作者不保證在所有裝置上都能運作。</li>
+        <li>按下「我同意，開始」即表示你已閱讀並同意以上安全須知與免責聲明。</li>
+      </ol>
+    </section>
+    <label class="agree"><input type="checkbox" id="gateChk"> 我已閱讀並了解安全須知與免責聲明，願意自行注意安全並承擔遊玩風險。</label>
+    <div class="act">
+      <button type="button" class="btn primary" id="gateOk" disabled>我同意，開始</button>
+      <button type="button" class="btn ghost" id="gateNo">不同意，離開</button>
+      <p class="note" id="gateMsg" role="status"></p>
+    </div>
+  </div>
+</div>
 
 <!-- 登入（首頁） -->
 <section id="loginScr" class="screen show" aria-labelledby="t1">
@@ -340,6 +401,18 @@ body.playing .sitecopy,body.story .sitecopy{display:none}
     <div class="userline"><span id="who"></span><button id="logout">登出</button></div>
     <p class="kicker">赤龍斬行動　作戰須知</p>
     <h2 id="t2" style="font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.3;margin:0">站到空曠處，<br>面向龍要出現的方向。</h2>
+    <section class="safety" aria-labelledby="homeSafeT">
+      <h3 id="homeSafeT">安全須知（開始前請再確認一次）</h3>
+      <ul>
+        <li><b>先清出空曠的場地</b>：身邊至少 2 公尺內沒有人、家具、牆角、玻璃或寵物。</li>
+        <li><b>不要在危險地點玩</b>：馬路、停車場、樓梯、陽台、水邊、月台、施工處或人多的地方都不行。</li>
+        <li><b>原地轉身就好，不要邊走邊看手機</b>；要移動時先放下手機，看清楚地面再走。</li>
+        <li><b>閃火球時小步移動</b>，不要奔跑、跳躍或突然後退，小心絆倒或撞到東西。</li>
+        <li><b>兒童請由大人陪同</b>；覺得頭暈、眼睛累、不舒服就立刻停下休息。</li>
+        <li><b>對閃光敏感或有癲癇病史者請勿遊玩</b>：遊戲有火光、爆炸閃光與畫面震動。</li>
+        <li>注意音量，戴耳機時仍要聽得見周遭聲音；手機發燙或電量太低時請先暫停。</li>
+      </ul>
+    </section>
     <ol class="steps">
       <li><b>一</b><strong>環場建模</strong><span>拿著手機原地慢慢轉一圈，把地面和周遭景物都拍進來。上方羅盤十二格全亮就完成了。</span></li>
       <li><b>二</b><strong>赤龍斬行動開始</strong><span>按下按鈕，邪龍會出現在你前方約 10 公尺。牠每 6 秒吐一次火球，閃開它。邪龍血量剩一半以下時，會一次吐出三顆散開的火球。</span></li>
@@ -352,7 +425,7 @@ body.playing .sitecopy,body.story .sitecopy{display:none}
       <button class="btn primary" id="arBtn" disabled>進入 AR 場域</button>
       <button class="btn ghost" id="simBtn">在模擬場景試玩（電腦／iPhone）</button>
       <p class="note">故事配樂：管樂合奏《不良思緒漸漸散去》（Bad Thoughts Fade Away），作曲 Peter Bruno，取自 <a href="https://big5.zhengjian.org/node/305115" target="_blank" rel="noopener" style="color:var(--gold)">正見網・天音網</a>，正見網版權所有 ©1999-2026 ZHENGJIAN.ORG。</p>
-      <p class="note">戰鬥配樂：原創武俠風戰鬥曲（笛子、琵琶、二胡、弦樂、戰鼓），本遊戲專用。</p>
+      <p class="note">戰鬥配樂：葛利格《山魔王的大殿》（In the Hall of the Mountain King，《皮爾金組曲》第一號 Op. 46 第四曲），Musopen 交響樂團演奏，錄音為公眾領域（Public Domain），取自 <a href="https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1,_Op._46_-_IV._In_the_Hall_of_the_Mountain_King_(Musopen_Symphony).flac" target="_blank" rel="noopener" style="color:var(--gold)">Wikimedia Commons</a>。</p>
       <p class="note">AR 需要 Android 手機的 Chrome，並安裝「Google Play Services for AR」。iPhone 的瀏覽器目前不支援網頁 AR，只能用模擬場景試玩。</p>
     </div>
   </div>
