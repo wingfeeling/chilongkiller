@@ -69,6 +69,7 @@ button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 .steps b{grid-row:span 2;font-family:var(--serif);font-weight:900;font-size:26px;color:var(--gold-hi);line-height:1}
 .steps strong{font-weight:700;font-size:15px}
 .steps span{font-size:13px;color:var(--paper-dim);line-height:1.6}
+.steps .hl{font-style:normal;font-weight:700;color:var(--gold-hi)}
 .status{font-size:13px;line-height:1.7;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.25);color:var(--paper-dim)}
 .status.ok{border-color:rgba(120,200,140,.35);color:#bfe8c8}
 .status.bad{border-color:rgba(255,90,70,.35);color:#ffb3a6}
@@ -243,7 +244,6 @@ canvas.gl{position:fixed;inset:0;width:100%;height:100%;display:none;touch-actio
 .agree input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--gold)}
 #gate .act{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 #gate .err{min-height:0}
-#homeScr .safety{margin-top:22px}
 .sitecopy{position:fixed;left:0;right:0;bottom:calc(4px + var(--safe-b));z-index:20;text-align:center;font-size:11px;color:rgba(255,240,210,.5);pointer-events:none;letter-spacing:.06em}
 body.playing .sitecopy,body.story .sitecopy{display:none}
 /* ---------- 首頁主視覺：滅邪劍、劍鞘、九評共產黨（img/hero.jpg）＋會動的金光 ---------- */
@@ -301,9 +301,10 @@ body.playing .sitecopy,body.story .sitecopy{display:none}
     <section class="safety" aria-labelledby="gateSafeT">
       <h3 id="gateSafeT">安全須知</h3>
       <ul>
-        <li><b>先清出空曠的場地</b>：身邊至少 2 公尺內沒有人、家具、牆角、玻璃或寵物。</li>
+        <li><b>先清出空曠的場地</b>：身邊至少 3 公尺內沒有人、家具、牆角、玻璃或寵物。</li>
         <li><b>不要在危險地點玩</b>：馬路、停車場、樓梯、陽台、水邊、月台、施工處或人多的地方都不行。</li>
-        <li><b>原地轉身就好，不要邊走邊看手機</b>；要移動時先放下手機，看清楚地面再走。</li>
+        <li><b>建模時要慢慢走動</b>：走之前先看清楚腳下，只在清空的範圍內小步慢走，不要快走或倒退走。</li>
+        <li><b>戰鬥時以原地轉身為主</b>，不要邊跑邊看手機；要走遠一點時先放下手機，看清楚地面再走。</li>
         <li><b>閃火球時小步移動</b>，不要奔跑、跳躍或突然後退，小心絆倒或撞到東西。</li>
         <li><b>兒童請由大人陪同</b>；覺得頭暈、眼睛累、不舒服就立刻停下休息。</li>
         <li><b>對閃光敏感或有癲癇病史者請勿遊玩</b>：遊戲有火光、爆炸閃光與畫面震動。</li>
@@ -401,20 +402,8 @@ body.playing .sitecopy,body.story .sitecopy{display:none}
     <div class="userline"><span id="who"></span><button id="logout">登出</button></div>
     <p class="kicker">赤龍斬行動　作戰須知</p>
     <h2 id="t2" style="font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.3;margin:0">站到空曠處，<br>面向龍要出現的方向。</h2>
-    <section class="safety" aria-labelledby="homeSafeT">
-      <h3 id="homeSafeT">安全須知（開始前請再確認一次）</h3>
-      <ul>
-        <li><b>先清出空曠的場地</b>：身邊至少 2 公尺內沒有人、家具、牆角、玻璃或寵物。</li>
-        <li><b>不要在危險地點玩</b>：馬路、停車場、樓梯、陽台、水邊、月台、施工處或人多的地方都不行。</li>
-        <li><b>原地轉身就好，不要邊走邊看手機</b>；要移動時先放下手機，看清楚地面再走。</li>
-        <li><b>閃火球時小步移動</b>，不要奔跑、跳躍或突然後退，小心絆倒或撞到東西。</li>
-        <li><b>兒童請由大人陪同</b>；覺得頭暈、眼睛累、不舒服就立刻停下休息。</li>
-        <li><b>對閃光敏感或有癲癇病史者請勿遊玩</b>：遊戲有火光、爆炸閃光與畫面震動。</li>
-        <li>注意音量，戴耳機時仍要聽得見周遭聲音；手機發燙或電量太低時請先暫停。</li>
-      </ul>
-    </section>
     <ol class="steps">
-      <li><b>一</b><strong>環場建模</strong><span>拿著手機原地慢慢轉一圈，把地面和周遭景物都拍進來。上方羅盤十二格全亮就完成了。</span></li>
+      <li><b>一</b><strong>環場建模</strong><span>手機舉在胸前，<i class="hl">邊小步慢走邊轉身</i>：先照一下地面，再左右慢慢走個 1～2 公尺，同時轉身把四周拍進來。手機要「看到移動」才算得出距離和地面，只站著原地轉圈很難建好。光線要夠，多照有花紋的東西（地磚、樹、家具），白牆、玻璃、鏡子比較難辨認。上方羅盤十二格全亮、建模到 100% 就完成了。</span></li>
       <li><b>二</b><strong>赤龍斬行動開始</strong><span>按下按鈕，邪龍會出現在你前方約 10 公尺。牠每 6 秒吐一次火球，閃開它。邪龍血量剩一半以下時，會一次吐出三顆散開的火球。</span></li>
       <li><b>三</b><strong>喊出「御劍術」</strong><span>寶劍會從手機下方，朝鏡頭方向飛出。打中龍胸前的鎌刀鎚子標誌傷害最大，每 5 秒可以用一次。</span></li>
     </ol>
@@ -454,7 +443,7 @@ body.playing .sitecopy,body.story .sitecopy{display:none}
   <div id="scan" class="passthru">
     <svg viewBox="-70 -70 140 140" aria-hidden="true"><g id="segs"></g><polygon class="needle" id="needle" points="0,-64 -5,-54 5,-54"/>
       <text class="pct" id="scanPct" y="6" text-anchor="middle">0</text><text class="pctl" y="22" text-anchor="middle">建模％</text></svg>
-    <div class="msg" id="scanMsg">慢慢原地轉一圈，把四周拍進來</div>
+    <div class="msg" id="scanMsg">鏡頭先往下照地面，再小步慢慢走動</div>
     <div class="facts" id="scanFacts"></div>
   </div>
   <div id="toast" class="passthru"></div>

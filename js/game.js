@@ -25,6 +25,7 @@ const RULE = {
   dragonBarShow: 10, dragonBarHit: 5,
 };
 const CELL = 0.4, OCC_N = 2.5, SECTORS = 12;
+const CELL_CAP = 160000;   // 方格最多記這麼多（含還沒確定的雜訊格），避免手機記憶體一直長、最後閃退
 
 /* ================= 登入 ================= */
 let fb = null, user = null;
@@ -345,9 +346,9 @@ const tv = new THREE.Vector3(), tv2 = new THREE.Vector3(), tv3 = new THREE.Vecto
    場域模型：0.4 公尺的立體方格，每格記錄「被看到有東西」的次數
    ================================================================ */
 const field = {
-  cells: new Map(), origin: new THREE.Vector3(), groundY: 0, groundKnown: false, groundSrc: '', ground: [], added: 0,
+  cells: new Map(), occKeys: [], origin: new THREE.Vector3(), groundY: 0, groundKnown: false, groundSrc: '', ground: [], added: 0,
   key(ix, iy, iz) { return ((ix + 600) * 2048 + (iy + 200)) * 2048 + (iz + 600); },
-  clear() { this.cells.clear(); this.groundKnown = false; this.ground.length = 0; this.added = 0; },
+  clear() { this.cells.clear(); this.occKeys.length = 0; this.groundKnown = false; this.ground.length = 0; this.added = 0; },
   inRange(p) {
     const gy = this.groundKnown ? this.groundY : this.origin.y - 1.5;
     return Math.hypot(p.x - this.origin.x, p.z - this.origin.z) <= RULE.fieldR && p.y < gy + RULE.fieldTop && p.y > gy - 2;
@@ -357,7 +358,8 @@ const field = {
     if (this.groundKnown && y < this.groundY + 0.25) return;      // 地面另外算（整片平面）
     const k = this.key(Math.floor(x / CELL), Math.floor(y / CELL), Math.floor(z / CELL));
     const n = this.cells.get(k) || 0;
-    if (n < OCC_N && n + w >= OCC_N) this.added++;
+    if (n === 0 && this.cells.size >= CELL_CAP) return;           // 記憶體上限：不再開新格
+    if (n < OCC_N && n + w >= OCC_N) { this.added++; this.occKeys.push(k); }
     this.cells.set(k, Math.min(n + w, 30));
   },
   occ(ix, iy, iz) { return (this.cells.get(this.key(ix, iy, iz)) || 0) >= OCC_N; },
@@ -371,7 +373,7 @@ const field = {
     }
     return false;
   },
-  count() { let n = 0; for (const v of this.cells.values()) if (v >= OCC_N) n++; return n; },
+  count() { return this.occKeys.length; },          // 以前每一幀把整張表掃一遍，格子一多就卡；現在直接記數
   setGround(y, src) {
     if (src === 'est') { if (!this.groundKnown) { this.groundY = y; this.groundKnown = true; this.groundSrc = 'est'; } return; }
     this.ground.push(y); if (this.ground.length > 40) this.ground.shift();
@@ -382,9 +384,9 @@ const field = {
 };
 
 /* 模型顯示：半透明方塊 + 地上的同心圓 */
-const MODEL_MAX = 24000;
-const modelMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.9, CELL * 0.9, CELL * 0.9),
-  G(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.32, depthWrite: false })), MODEL_MAX);
+const MODEL_MAX = 12000;   // 半透明方塊太多會讓手機 GPU 過載
+const modelMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.7, CELL * 0.7, CELL * 0.7),
+  G(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.32, depthWrite: true })), MODEL_MAX);   // 寫入深度：後面的方塊不用重疊再畫一次
 modelMesh.frustumCulled = false; modelMesh.count = 0; modelMesh.visible = false; modelMesh.renderOrder = 2;
 modelMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MODEL_MAX * 3), 3);
 scene.add(modelMesh);
@@ -401,17 +403,21 @@ const groundGrid = (() => {
 })();
 let modelShow = false, modelT = 0;
 const cA = new THREE.Color(0xf4cf74), cB = new THREE.Color(0x7fd0ff), cTmp = new THREE.Color(), mDummy = new THREE.Object3D();
-function updateModelMesh() {
-  let i = 0;
-  for (const [k, v] of field.cells) {
-    if (v < OCC_N || i >= MODEL_MAX) continue;
+let modelGroundY = NaN;
+function updateModelMesh() {    // 只把新增的格子補上去；地面高度變了才整個重排顏色
+  const keys = field.occKeys;
+  let i = modelMesh.count;
+  if (i > keys.length || Math.abs(field.groundY - modelGroundY) > 0.05) { i = 0; modelGroundY = field.groundY; }
+  const n = Math.min(keys.length, MODEL_MAX);
+  if (i === n && i === modelMesh.count) { groundGrid.position.set(field.origin.x, field.groundY + 0.01, field.origin.z); return; }
+  for (; i < n; i++) {
+    const k = keys[i];
     const iz = (k % 2048) - 600, rest = Math.floor(k / 2048), iy = (rest % 2048) - 200, ix = Math.floor(rest / 2048) - 600;
     mDummy.position.set((ix + 0.5) * CELL, (iy + 0.5) * CELL, (iz + 0.5) * CELL); mDummy.updateMatrix();
     modelMesh.setMatrixAt(i, mDummy.matrix);
     cTmp.copy(cA).lerp(cB, clamp((mDummy.position.y - field.groundY) / 4, 0, 1)); modelMesh.setColorAt(i, cTmp);
-    i++;
   }
-  modelMesh.count = i; modelMesh.instanceMatrix.needsUpdate = true; if (modelMesh.instanceColor) modelMesh.instanceColor.needsUpdate = true;
+  modelMesh.count = n; modelMesh.instanceMatrix.needsUpdate = true; if (modelMesh.instanceColor) modelMesh.instanceColor.needsUpdate = true;
   groundGrid.position.set(field.origin.x, field.groundY + 0.01, field.origin.z);
 }
 function setModelVisible(v) {
@@ -420,7 +426,7 @@ function setModelVisible(v) {
 $('modelBtn').onclick = () => setModelVisible(!modelShow);
 
 /* ================= 掃描進度（羅盤十二格） ================= */
-const scan = { dwell: new Float32Array(SECTORS), yaw0: 0, t: 0, done: false, minCells: 60 };
+const scan = { dwell: new Float32Array(SECTORS), yaw0: 0, t: 0, done: false, minCells: 60, walked: 0, needWalk: 0, last: new THREE.Vector3(), lost: 0, uiT: 0 };
 (() => {   // 畫 SVG 扇形
   const g = $('segs'), R0 = 44, R1 = 62, gap = 0.05;
   for (let k = 0; k < SECTORS; k++) {
@@ -432,30 +438,48 @@ const scan = { dwell: new Float32Array(SECTORS), yaw0: 0, t: 0, done: false, min
   }
 })();
 const yawOf = v => Math.atan2(-v.x, -v.z);   // 朝 -Z 為 0，逆時針為正
-function resetScan() { scan.dwell.fill(0); scan.t = 0; scan.done = false; scan.yaw0 = yawOf(camFwd); $('scan').classList.remove('done'); }
+function resetScan() { scan.dwell.fill(0); scan.t = 0; scan.done = false; scan.walked = 0; scan.lost = 0; scan.uiT = 0; scan.last.copy(camPos); scan.yaw0 = yawOf(camFwd); $('scan').classList.remove('done'); }
+/* DOM overlay 在 AR 裡每改一次字就要重畫一次整層介面，所以只在內容真的變了才改 */
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+const setAttr = (el, a, v) => { if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
 function updateScan(dt) {
   scan.t += dt;
+  // 走了多少路（水平）：每移動超過 10 公分記一次，濾掉手抖；一幀跳超過 1 公尺是定位重算，不算
+  const step = Math.hypot(camPos.x - scan.last.x, camPos.z - scan.last.z);
+  if (step > 1) scan.last.copy(camPos);
+  else if (step > 0.1) { scan.walked += step; scan.last.copy(camPos); }
+  scan.lost = Math.max(0, scan.lost - dt);
   const pitch = Math.asin(clamp(camFwd.y, -1, 1));
   let rel = yawOf(camFwd) - scan.yaw0; rel = ((-rel % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);   // 順時針角度
   const sec = Math.floor(((rel + Math.PI / SECTORS) % (Math.PI * 2)) / (Math.PI * 2 / SECTORS));
-  if (pitch > -1.0 && pitch < 0.55) scan.dwell[sec] += dt;
-  $('needle').setAttribute('transform', `rotate(${(rel * 180 / Math.PI).toFixed(1)})`);
-  const segs = $('segs').children; let on = 0;
-  for (let k = 0; k < SECTORS; k++) { const lit = scan.dwell[k] > 0.6; segs[k].classList.toggle('on', lit); if (lit) on++; }
+  if (pitch > -1.0 && pitch < 0.55 && scan.lost <= 0) scan.dwell[sec] += dt;
   if (!field.groundKnown && scan.t > 8) field.setGround(camPos.y - 1.4, 'est');   // 一直找不到地面：用手機高度估一個
-  const cells = field.count();
-  const pct = Math.round(70 * Math.min(1, on / 11) + 15 * (field.groundKnown ? 1 : 0) + 15 * Math.min(1, cells / scan.minCells));
-  const ok = on >= 11 && field.groundKnown && cells >= scan.minCells;
-  $('scanPct').textContent = ok ? 100 : Math.min(99, pct);
-  $('scanFacts').textContent = `模型 ${cells} 格・地面${field.groundKnown ? (field.groundSrc === 'est' ? '（估計）' : '已找到') : '尋找中'}・已轉 ${on}/12`;
+  // 介面每秒更新 8 次就夠（每一幀都改字會讓 AR 畫面卡頓）
+  scan.uiT -= dt; if (scan.uiT > 0 && !(!scan.done && scanOK())) return; scan.uiT = 0.125;
+  setAttr($('needle'), 'transform', `rotate(${(rel * 180 / Math.PI).toFixed(0)})`);
+  const segs = $('segs').children; let on = 0;
+  for (let k = 0; k < SECTORS; k++) { const lit = scan.dwell[k] > 0.6; if (segs[k].classList.contains('on') !== lit) segs[k].classList.toggle('on', lit); if (lit) on++; }
+  const cells = field.count(), walkK = scan.needWalk ? Math.min(1, scan.walked / scan.needWalk) : 1;
+  const pct = Math.round(55 * Math.min(1, on / 11) + 15 * (field.groundKnown ? 1 : 0) + 15 * walkK + 15 * Math.min(1, cells / scan.minCells));
+  const ok = scanOK();
+  setText($('scanPct'), String(ok ? 100 : Math.min(99, pct)));
+  setText($('scanFacts'), `模型 ${cells} 格・地面${field.groundKnown ? (field.groundSrc === 'est' ? '（估計）' : '已找到') : '尋找中'}`
+    + (scan.needWalk ? `・已走 ${Math.min(scan.walked, scan.needWalk).toFixed(1)}/${scan.needWalk} 公尺` : '') + `・已轉 ${on}/12`);
   if (!ok) {
-    $('scanMsg').textContent = !field.groundKnown ? '鏡頭先往下照地面，再慢慢原地轉一圈'
-      : on < 11 ? '慢慢原地轉一圈，把四周景物拍進來' : '再多照一下四周的牆、樹、建築物';
+    setText($('scanMsg'), scan.lost > 0 ? '定位不穩：放慢一點，照光線足、有花紋的地方（避開白牆、玻璃）'
+      : !field.groundKnown ? '鏡頭先往下照地面，再小步慢慢走動'
+      : walkK < 1 ? '邊照邊小步慢走，左右移動 1～2 公尺（先看清楚腳下）'
+      : on < 11 ? `一邊走一邊慢慢轉身，把四周拍進來（還差 ${11 - on} 格）`
+      : '再多照一下四周的牆、樹、建築物，可以再走近一點');
   }
   if (ok && !scan.done) {
-    scan.done = true; $('scan').classList.add('done'); $('scanMsg').textContent = '場域建模完成。面向你要迎戰的方向';
+    scan.done = true; $('scan').classList.add('done'); setText($('scanMsg'), '場域建模完成。站穩後面向你要迎戰的方向');
     $('startBtn').disabled = false; SFX.ready(); vibrate(40);
   }
+}
+function scanOK() {
+  let on = 0; for (let k = 0; k < SECTORS; k++) if (scan.dwell[k] > 0.6) on++;
+  return on >= 11 && field.groundKnown && field.count() >= scan.minCells && scan.walked >= scan.needWalk;
 }
 
 /* ================= 粒子（火花、煙、爆炸） ================= */
@@ -701,8 +725,9 @@ function updateSwords(dt) {
   }
   // 按鈕上的冷卻
   const now = performance.now() / 1000, left = Math.max(0, swordReadyAt - now);
-  $('swordCd').style.setProperty('--cd', (left / RULE.swordCD).toFixed(3) + 'turn');
-  $('swordSec').textContent = left > 0 ? Math.ceil(left) + ' 秒' : '';
+  const cd = (left / RULE.swordCD).toFixed(2) + 'turn';
+  if ($('swordCd').style.getPropertyValue('--cd') !== cd) $('swordCd').style.setProperty('--cd', cd);
+  setText($('swordSec'), left > 0 ? Math.ceil(left) + ' 秒' : '');
   const ready = left <= 0; if (ready !== S.swordWasReady) { $('swordBtn').classList.toggle('ready', ready); if (ready && S.phase === 'battle') SFX.ready(); S.swordWasReady = ready; }
 }
 $('swordBtn').addEventListener('click', () => { initAudio(); castSword('tap'); });
@@ -1005,7 +1030,7 @@ $('simBtn').addEventListener('click', () => {
   updateSimCamera(0); camFwd.set(0, 0, -1);
   canvas.style.display = 'block';
   enterPlay('sim');
-  field.origin.set(0, 0, 0); resetScan(); scan.minCells = 60;
+  field.origin.set(0, 0, 0); resetScan(); scan.minCells = 60; scan.needWalk = 0;   // 模擬場景不用走
 });
 
 /* ---------- AR（WebXR） ---------- */
@@ -1035,7 +1060,7 @@ $('arBtn').addEventListener('click', async () => {
   catch { hitSource = await session.requestHitTestSource({ space: viewer }); }
   canvas.style.display = 'block'; if (sim.built) sim.group.visible = false;
   enterPlay('xr');
-  scan.minCells = depthOn ? 60 : 20; S.needOrigin = true;
+  scan.minCells = depthOn ? 60 : 20; scan.needWalk = 1.5; S.needOrigin = true;   // 真實 AR：要走動 1.5 公尺，手機才算得準距離和地面
 });
 function onSessionEnd() { session = null; hitSource = null; glBinding = null; depthOn = false; goHome(); if (storyAfterExit) { storyAfterExit = false; startStory(); } }
 $('exitBtn').addEventListener('click', () => { if (session) session.end(); else goHome(); });
@@ -1088,16 +1113,17 @@ function sampleDepth(frame, view) {
 const planeSeen = new WeakMap(), _pm = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pp = new THREE.Vector3(), _pu = new THREE.Vector3();
 function ingestPlanes(frame) {
   const planes = frame.detectedPlanes; if (!planes || !planes.size) return;
+  let budget = 2500;          // 每次最多放這麼多點；大平面一直在變大時，不會一次塞爆這一幀
   for (const pl of planes) {
+    if (budget <= 0) break;
     const seen = planeSeen.get(pl); if (seen && seen === pl.lastChangedTime) continue;
     let pose = null; try { pose = frame.getPose(pl.planeSpace, refSpace); } catch {}
     if (!pose || !pl.polygon || pl.polygon.length < 3) continue;
-    planeSeen.set(pl, pl.lastChangedTime);
     const o = pose.transform.orientation, t = pose.transform.position;
     _pq.set(o.x, o.y, o.z, o.w); _pm.compose(_pp.set(t.x, t.y, t.z), _pq, _pu.set(1, 1, 1));
     const upY = _pu.set(0, 1, 0).applyQuaternion(_pq).y;
     const poly = pl.polygon.map(q => new THREE.Vector3(q.x, q.y, q.z));
-    if (upY > 0.93 && t.y < camPos.y - 0.7) { field.setGround(t.y, 'plane'); continue; }   // 地面
+    if (upY > 0.93 && t.y < camPos.y - 0.7) { planeSeen.set(pl, pl.lastChangedTime); field.setGround(t.y, 'plane'); continue; }   // 地面
     // 其他平面：在多邊形範圍內每 0.4 公尺放一點
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const q of poly) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); }
@@ -1105,8 +1131,10 @@ function ingestPlanes(frame) {
       let inside = false;
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.z > z) !== (b.z > z) && x < (b.x - a.x) * (z - a.z) / (b.z - a.z) + a.x) inside = !inside; }
       if (!inside) continue;
+      if (--budget < 0) break;
       tv.set(x, 0, z).applyMatrix4(_pm); field.add(tv.x, tv.y, tv.z, 3);
     }
+    if (budget >= 0) planeSeen.set(pl, pl.lastChangedTime);   // 沒放完的平面，下次再補
   }
 }
 /* 相機灰階（死亡時）：camera-access 可用時把鏡頭畫面變灰 */
@@ -1120,7 +1148,8 @@ const grayQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderM
 grayQuad.frustumCulled = false; grayQuad.renderOrder = -1000; grayQuad.visible = false; scene.add(grayQuad);
 
 function xrFrame(frame) {
-  const pose = frame.getViewerPose(refSpace); if (!pose) return false;
+  const pose = frame.getViewerPose(refSpace);
+  if (!pose || pose.emulatedPosition) { scan.lost = 1.2; if (!pose) return false; }   // 追蹤不穩（走太快、太暗、沒花紋）
   const view = pose.views[0];
   camWorld.fromArray(view.transform.matrix); camProj.fromArray(view.projectionMatrix); camProjInv.copy(camProj).invert();
   camPos.setFromMatrixPosition(camWorld); camFwd.set(0, 0, -1).transformDirection(camWorld);
