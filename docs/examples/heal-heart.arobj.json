@@ -1,0 +1,15 @@
+{
+  "format": "ar-park-object",
+  "version": 1,
+  "id": "heal-heart",
+  "name": "愛心補給",
+  "icon": "💖",
+  "author": "TAVA 範例",
+  "desc": "飄在空中的愛心，走進這一格補 1 顆心。",
+  "slot": "volume",
+  "time": 0,
+  "look": { "shape": "sphere", "color": "#ff5fa2", "emissive": "#ff2d6f", "opacity": 0.85, "size": [0.35, 0.35, 0.35], "lift": 0.9, "spin": 2, "bob": 0.12 },
+  "triggers": [
+    { "on": "enter", "do": "heal", "value": 1, "msg": "💖 補了 1 顆心！" }
+  ]
+}

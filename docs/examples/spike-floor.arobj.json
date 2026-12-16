@@ -1,0 +1,16 @@
+{
+  "format": "ar-park-object",
+  "version": 1,
+  "id": "spike-floor",
+  "name": "尖刺地板",
+  "icon": "🦔",
+  "author": "TAVA 範例",
+  "desc": "可以走，但站在上面每 1.5 秒扣 1 顆心，要快速通過。",
+  "slot": "surface",
+  "surface": "solid",
+  "time": 0.3,
+  "look": { "shape": "cone", "color": "#b0bec5", "emissive": "#000000", "opacity": 0.9, "size": [0.25, 0.25, 0.25] },
+  "triggers": [
+    { "on": "stand", "do": "damage", "value": 1, "every": 1.5, "msg": "被尖刺扎到了！" }
+  ]
+}

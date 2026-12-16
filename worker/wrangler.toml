@@ -1,0 +1,15 @@
+name = "ar-park-api"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+[vars]
+FIREBASE_PROJECT_ID = "你的-firebase-專案-id"
+# 允許呼叫 API 的網站來源，多個用逗號分隔
+ALLOWED_ORIGINS = "https://你的帳號.github.io"
+# 管理員（可以進後台審核投稿）的 Google 信箱，多個用逗號分隔
+ADMIN_EMAILS = "你的信箱@gmail.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ar-park"
+database_id = "執行 wrangler d1 create ar-park 後貼上這裡"

@@ -1,0 +1,16 @@
+{
+  "format": "ar-park-object",
+  "version": 1,
+  "id": "red-spring",
+  "name": "紅色彈簧墊",
+  "icon": "🔴",
+  "author": "TAVA 範例",
+  "desc": "比彈跳蘑菇小一號的彈簧墊，跳一下彈起 3 公尺，可以彈上 3 格高的平台。",
+  "slot": "surface",
+  "surface": "solid",
+  "time": 3.5,
+  "look": { "shape": "pad", "color": "#ff3d5a", "emissive": "#801020", "opacity": 0.9, "size": [0.8, 0.15, 0.8], "label": "彈簧！" },
+  "triggers": [
+    { "on": "jump", "do": "bounce", "value": 3 }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "format": "ar-park-object",
+  "version": 1,
+  "id": "portal-up",
+  "name": "上樓光圈",
+  "icon": "🌀",
+  "author": "TAVA 範例",
+  "desc": "地上的光圈，站上去舉高手機，直接上 1 層樓。",
+  "slot": "surface",
+  "surface": "solid",
+  "time": 2.5,
+  "look": { "shape": "ring", "color": "#7b3cff", "emissive": "#7b3cff", "opacity": 0.9, "size": [0.9, 0.9, 0.9], "spin": 1.5, "label": "舉手上樓" },
+  "triggers": [
+    { "on": "reach", "do": "up", "value": 1, "msg": "🌀 傳送到樓上！" }
+  ]
+}

@@ -1,0 +1,33 @@
+# Cloudflare Worker 設定：網站（靜態檔案）＋ 資料庫 API 在同一個 Worker
+# 推上 GitHub 後，Cloudflare 會照這個檔案自動部署；D1 資料庫第一次部署時會自動建立，資料表第一次使用時自動建立。
+name = "ar-park"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
+# /api/* 交給 Worker 程式處理；/__/* 是 Google 登入頁，轉送到 Firebase；/worker/*、wrangler.toml、.git 不對外公開
+run_worker_first = ["/api/*", "/__/*", "/worker/*", "/wrangler.toml", "/.git/*", "/.wrangler/*", "/.assetsignore"]
+
+[vars]
+FIREBASE_PROJECT_ID = "ar-park-42dc3"
+# 允許呼叫 API 的網站來源，多個用逗號分隔
+ALLOWED_ORIGINS = "https://ar-park.wingfeeling.workers.dev"
+# 管理員（可以進後台審核投稿）的 Google 信箱，多個用逗號分隔
+ADMIN_EMAILS = "wingfeeling@gmail.com"
+
+# D1 資料庫（第一次部署時 Cloudflare 自動建立的 ar-park-db）
+[[d1_databases]]
+binding = "DB"
+database_name = "ar-park-db"
+database_id = "9a58315c-02e1-4aaf-ab5a-a419293a3cba"
+
+# 場地 QR 現場觀看：每個場地一間即時連線的「直播間」（Durable Object，第一次部署時自動建立）
+[[durable_objects.bindings]]
+name = "VENUE_ROOM"
+class_name = "VenueRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VenueRoom"]

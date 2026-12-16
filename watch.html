@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ff5fa2">
+<title>現場觀看｜AR 遊樂運動場</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎡%3C/text%3E%3C/svg%3E">
+<style>
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; color: #fff;
+    font-family: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif; -webkit-tap-highlight-color: transparent; }
+  #cam, #gl { position: fixed; inset: 0; width: 100vw; height: 100dvh; }
+  #cam { object-fit: cover; }
+  button { font: inherit; border: 0; cursor: pointer; }
+  /* 開始畫面 */
+  #intro { position: fixed; inset: 0; overflow: auto; padding: 28px 22px calc(28px + env(safe-area-inset-bottom));
+    background: radial-gradient(circle at 30% 0%, #ff8cc6 0, #ff5fa2 35%, #7b3cff 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #intro .badge { font-size: 64px; line-height: 1; }
+  #intro h1 { margin: 10px 0 4px; font-size: 26px; font-weight: 900; }
+  #intro .venue { margin: 0 0 18px; font-size: 17px; opacity: .95; }
+  #intro ol { text-align: left; max-width: 340px; margin: 0 auto 22px; padding: 14px 16px 14px 34px; background: rgba(255,255,255,.16); border-radius: 16px; line-height: 1.7; font-size: 15px; }
+  .big { font-size: 20px; font-weight: 900; padding: 16px 40px; border-radius: 999px; background: #fff; color: #e0307f; box-shadow: 0 6px 0 rgba(0,0,0,.18); }
+  .big:disabled { opacity: .6; }
+  #intro .player { margin-top: 22px; color: #fff; font-size: 14px; opacity: .9; }
+  #intro .err { margin-top: 14px; background: rgba(0,0,0,.35); padding: 8px 12px; border-radius: 10px; font-size: 14px; }
+  /* 觀看中 */
+  #top { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: rgba(20,10,40,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 8px 12px; border-radius: 14px; font-size: 14px; }
+  .bar b { font-size: 15px; }
+  .phase { padding: 2px 10px; border-radius: 999px; background: #7b3cff; font-weight: 700; font-size: 13px; }
+  .phase.run { background: #ff5fa2; } .phase.win { background: #00b86b; } .phase.fail { background: #e53935; } .phase.design { background: #00a3c4; }
+  .stats { gap: 12px; }
+  .hearts { letter-spacing: 1px; }
+  #status { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(86vw, 360px); text-align: center; background: rgba(0,0,0,.66); padding: 14px 16px; border-radius: 16px; font-size: 16px; line-height: 1.55; pointer-events: none; }
+  #frame { position: fixed; left: 50%; top: 46%; width: 56vw; max-width: 260px; aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px dashed rgba(255,255,255,.85); border-radius: 18px; pointer-events: none; }
+  #bottom { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; }
+  #bottom button { font-size: 15px; font-weight: 700; padding: 11px 18px; border-radius: 999px; background: rgba(255,255,255,.9); color: #4b1fa8; }
+  #toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(0,0,0,.72); padding: 8px 14px; border-radius: 12px; font-size: 14px; max-width: 90vw; text-align: center; transition: opacity .3s; }
+  #debug { position: fixed; left: 8px; bottom: 120px; color: #0f0; font: 12px/1.4 ui-monospace, monospace; background: rgba(0,0,0,.5); padding: 4px 6px; max-width: 95vw; }
+  #fov { position: fixed; left: 10%; width: 80%; bottom: 160px; }
+</style>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "jsqr": "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/+esm"
+} }</script>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gl"></canvas>
+
+<div id="intro">
+  <div class="badge">👀</div>
+  <h1>現場觀看 AR 運動場</h1>
+  <p class="venue" id="venue-name">載入場地中…</p>
+  <ol>
+    <li>按「開始觀看」，允許使用<b>相機</b>和<b>動作感測</b>。</li>
+    <li>把鏡頭對準附近的 QR 立牌，直到畫面顯示「對準了」。</li>
+    <li>站在原地，轉向場地，就看得到玩家的運動場。</li>
+  </ol>
+  <button class="big" id="start" disabled>👀 開始觀看</button>
+  <p class="err" id="intro-err" hidden></p>
+  <a class="player" id="as-player" href="./">🎮 我是玩家，要在這個場地玩 →</a>
+</div>
+
+<div id="top" hidden>
+  <div class="bar"><span>👤 <b id="p-name">—</b></span><span id="p-course"></span><span class="phase" id="p-phase">等待玩家</span><span id="p-viewers"></span></div>
+  <div class="bar stats" id="p-stats" hidden><span class="hearts" id="p-hearts"></span><span>⏱️ <b id="p-time">00:00</b></span><span>🦘 <b id="p-jumps">0</b></span><span>🙇 <b id="p-crouches">0</b></span><span>🙋 <b id="p-reaches">0</b></span></div>
+</div>
+<div id="frame" hidden></div>
+<div id="status" hidden></div>
+<div id="bottom" hidden><button id="recal">🎯 重新對準</button></div>
+<div id="toast" hidden></div>
+<div id="debug" hidden></div>
+<input id="fov" type="range" min="45" max="90" step="0.5" hidden>
+
+<script type="module" src="./js/venue/watch.js"></script>
+</body>
+</html>

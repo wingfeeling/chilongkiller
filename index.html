@@ -1,471 +1,624 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0d0a09">
-<title>赤龍斬｜實境擴增場域</title>
-<meta name="author" content="wingfeeling">
-<meta name="copyright" content="© 2026 wingfeeling">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --ink:#0d0a09; --ink-2:#17110f; --ink-3:#241a16;
-  --paper:#efe6d6; --paper-dim:#b9ab96; --mute:#7d6f62;
-  --cinnabar:#c8201c; --cinnabar-hi:#ff3b2a; --gold:#d9a441; --gold-hi:#f4cf74;
-  --line:rgba(217,164,65,.22);
-  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
-  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-family:var(--sans);overflow:hidden;overscroll-behavior:none}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
-
-/* ---------- 一般畫面 ---------- */
-.screen{position:fixed;inset:0;display:none;overflow-y:auto;
-  background:
-    radial-gradient(120% 70% at 85% 0%,rgba(110,150,215,.16),transparent 60%),
-    radial-gradient(90% 60% at 0% 100%,rgba(217,164,65,.08),transparent 60%),
-    var(--ink)}
-.screen.show{display:block}
-.screen::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.wrap{position:relative;max-width:460px;margin:0 auto;min-height:100%;padding:calc(48px + var(--safe-t)) 28px calc(40px + var(--safe-b));display:flex;flex-direction:column}
-.kicker{font-size:12px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;margin:0 0 18px;display:flex;align-items:center;gap:12px}
-.kicker::after{content:"";flex:1;height:1px;background:var(--line)}
-.title{display:flex;gap:20px;align-items:flex-start;margin:6px 0 8px}
-.title h1{font-family:var(--serif);font-weight:900;font-size:96px;line-height:.95;margin:0;writing-mode:vertical-rl;letter-spacing:.06em;
-  color:var(--paper);text-shadow:0 0 40px rgba(244,207,116,.35)}
-.title h1 em{font-style:normal;color:var(--gold-hi)}
-.seal{margin-top:8px;width:64px;height:64px;border:2px solid var(--gold);color:var(--gold-hi);border-radius:6px;
-  font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.05;display:grid;place-items:center;text-align:center;transform:rotate(-6deg);
-  box-shadow:inset 0 0 0 3px rgba(217,164,65,.18)}
-.title .lede{flex:1;padding-top:6px}
-.lede h2{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.45;margin:0 0 12px;color:var(--gold-hi)}
-.lede p{margin:0;font-size:14px;line-height:1.75;color:var(--paper-dim)}
-.panel{margin-top:auto;padding-top:36px;display:flex;flex-direction:column;gap:12px}
-.btn{min-height:54px;border-radius:4px;border:1px solid var(--line);background:var(--ink-2);font-size:16px;font-weight:500;letter-spacing:.08em;
-  display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s,border-color .15s,transform .1s}
-.btn:active{transform:translateY(1px)}
-.btn.primary{background:linear-gradient(180deg,#f4d27e,#c99532);border-color:var(--gold-hi);color:#1d1404;font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.2em}
-.btn.primary:hover{background:linear-gradient(180deg,#ffe09a,#d8a43e)}
-.btn.ghost{background:transparent}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:12px;color:var(--paper-dim);letter-spacing:.1em}
-.field input{min-height:48px;border-radius:4px;border:1px solid var(--line);background:#0a0807;color:var(--paper);padding:0 14px;font:inherit;font-size:16px}
-.field input:focus{outline:none;border-color:var(--gold)}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12px;letter-spacing:.2em}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.err{min-height:20px;font-size:13px;color:#ff8a7a}
-.note{font-size:12px;line-height:1.7;color:var(--mute)}
-.steps{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--line)}
-.steps li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
-.steps b{grid-row:span 2;font-family:var(--serif);font-weight:900;font-size:26px;color:var(--gold-hi);line-height:1}
-.steps strong{font-weight:700;font-size:15px}
-.steps span{font-size:13px;color:var(--paper-dim);line-height:1.6}
-.steps .hl{font-style:normal;font-weight:700;color:var(--gold-hi)}
-.status{font-size:13px;line-height:1.7;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.25);color:var(--paper-dim)}
-.status.ok{border-color:rgba(120,200,140,.35);color:#bfe8c8}
-.status.bad{border-color:rgba(255,90,70,.35);color:#ffb3a6}
-.userline{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--paper-dim);margin-bottom:24px}
-.userline button{background:none;border:0;color:var(--gold);font-size:13px;padding:8px 0;min-height:44px}
-
-/* ---------- AR / 模擬畫面 ---------- */
-canvas.gl{position:fixed;inset:0;width:100%;height:100%;display:none;touch-action:none}
-#overlay{position:fixed;inset:0;display:none;pointer-events:none;user-select:none;-webkit-user-select:none;font-family:var(--sans)}
-#overlay>*{pointer-events:auto}
-#overlay .passthru{pointer-events:none}
-
-/* 血條（左上） */
-#hud{position:absolute;top:calc(14px + var(--safe-t));left:14px;width:min(52vw,250px);pointer-events:none;display:none}
-#hud .name{font-family:var(--serif);font-weight:900;font-size:13px;letter-spacing:.3em;color:var(--gold-hi);text-shadow:0 1px 3px #000;display:flex;justify-content:space-between;align-items:baseline}
-#hud .name span{font-family:var(--sans);font-weight:700;letter-spacing:0;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
-#hud .bar{position:relative;height:14px;margin-top:5px;background:rgba(0,0,0,.6);border:1px solid rgba(244,207,116,.7);border-radius:2px;overflow:hidden;
-  clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
-#hud .bar i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(180deg,#fff1b8,#e3ad3e 60%,#9a6512);transition:transform .25s ease-out}
-#hud .bar u{position:absolute;inset:0;transform-origin:left;background:#ffd8a0;transition:transform .9s .25s ease-in}
-#hud .dmg{position:absolute;right:0;top:44px;font-weight:700;font-size:22px;color:#ff5a46;text-shadow:0 2px 4px #000;opacity:0}
-#hud .dmg.pop{animation:dmg 1s ease-out}
-@keyframes dmg{0%{opacity:1;transform:translateY(0) scale(1.3)}100%{opacity:0;transform:translateY(14px) scale(1)}}
-
-/* 右上小按鈕 */
-#tools{position:absolute;top:calc(10px + var(--safe-t));right:10px;display:flex;gap:6px}
-.tool{min-width:48px;min-height:44px;padding:0 12px;border-radius:4px;border:1px solid rgba(244,207,116,.35);background:rgba(13,10,9,.62);font-size:13px;color:var(--paper);backdrop-filter:blur(6px)}
-.tool.on{background:rgba(217,164,65,.85);color:#1a1006;border-color:var(--gold-hi)}
-
-/* 掃描羅盤（上方中間） */
-#scan{position:absolute;top:calc(64px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;text-align:center;width:88vw;max-width:360px}
-#scan svg{width:132px;height:132px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
-#scan .seg{fill:rgba(13,10,9,.5);stroke:rgba(244,207,116,.35);stroke-width:1;transition:fill .3s}
-#scan .seg.on{fill:rgba(217,164,65,.85);stroke:var(--gold-hi)}
-#scan .needle{fill:var(--gold-hi)}
-#scan .pct{font-family:var(--serif);font-weight:900;font-size:26px;fill:#fff}
-#scan .pctl{font-size:9px;fill:var(--gold-hi);letter-spacing:.2em}
-#scan .msg{font-size:14px;line-height:1.6;color:#fff;text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,.6);background:rgba(13,10,9,.5);padding:8px 14px;border-radius:4px}
-#scan .facts{font-size:11px;color:var(--paper-dim);letter-spacing:.06em;text-shadow:0 1px 3px #000}
-#scan.done svg .seg.on{fill:rgba(127,208,255,.85)}
-
-/* 下方主按鈕 */
-#startBtn{position:absolute;left:50%;bottom:calc(26px + var(--safe-b));transform:translateX(-50%);min-width:min(78vw,320px);min-height:64px;padding:0 26px;
-  font-family:var(--serif);font-weight:900;font-size:22px;letter-spacing:.24em;border-radius:3px;
-  background:#4a4542;color:#8d8681;border:1px solid #6b6460;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:background .4s,color .4s,box-shadow .4s}
-#startBtn:not(:disabled){background:linear-gradient(180deg,#f7da8c,#c38c2a);color:#1d1404;border-color:#fff1c0;
-  box-shadow:0 0 0 3px rgba(244,207,116,.25),0 0 34px rgba(255,214,120,.55),0 8px 22px rgba(0,0,0,.5);animation:breath 2.2s ease-in-out infinite}
-#startBtn:not(:disabled)::before,#startBtn:not(:disabled)::after{content:"";position:absolute;top:50%;width:10px;height:10px;border:2px solid #5a3d08;transform:translateY(-50%) rotate(45deg)}
-#startBtn::before{left:12px}#startBtn::after{right:12px}
-@keyframes breath{50%{box-shadow:0 0 0 6px rgba(244,207,116,.12),0 0 50px rgba(255,226,150,.8),0 8px 22px rgba(0,0,0,.5)}}
-
-/* 御劍術 */
-#skill{position:absolute;right:16px;bottom:calc(22px + var(--safe-b));display:none;flex-direction:column;align-items:center;gap:6px}
-#swordBtn{position:relative;width:86px;height:86px;border-radius:50%;border:2px solid var(--gold-hi);background:rgba(13,10,9,.6);display:grid;place-items:center;overflow:hidden}
-#swordBtn .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) var(--cd,0turn),transparent 0);transition:none}
-#swordBtn b{position:relative;font-family:var(--serif);font-weight:900;font-size:17px;line-height:1.1;color:var(--gold-hi);letter-spacing:.06em;text-shadow:0 1px 3px #000}
-#swordBtn .sec{position:absolute;bottom:12px;left:0;right:0;font-size:12px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
-#swordBtn.ready{box-shadow:0 0 22px rgba(244,207,116,.65)}
-#skill small{font-size:11px;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.06em}
-#mic{position:absolute;left:16px;bottom:calc(22px + var(--safe-b));display:none;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(244,207,116,.35);background:rgba(13,10,9,.6);font-size:13px}
-#mic i{width:10px;height:10px;border-radius:50%;background:#666}
-#mic.on i{background:#ff3b2a;box-shadow:0 0 0 4px rgba(255,59,42,.25);animation:blink 1.2s infinite}
-@keyframes blink{50%{opacity:.4}}
-#heard{position:absolute;left:50%;bottom:calc(118px + var(--safe-b));transform:translateX(-50%);font-size:14px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .3s}
-#heard.show{opacity:1}
-#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:900;font-size:34px;letter-spacing:.2em;color:var(--gold-hi);
-  text-shadow:0 0 22px rgba(255,236,170,.9),0 2px 4px #000;pointer-events:none;opacity:0;white-space:nowrap}
-#toast.show{animation:toast 1.8s ease-out}
-@keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
-
-/* 被擊中的紅色外圈 */
-#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:radial-gradient(ellipse 72% 62% at 50% 50%,transparent 45%,rgba(255,20,0,.28) 70%,rgba(190,0,0,.78) 100%)}
-
-/* 模擬模式搖桿 */
-#stick{position:absolute;left:18px;bottom:calc(90px + var(--safe-b));width:112px;height:112px;border-radius:50%;border:1px solid rgba(244,207,116,.35);background:rgba(13,10,9,.35);display:none;touch-action:none}
-#stick i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:rgba(244,207,116,.55)}
-#simHelp{position:absolute;left:14px;top:calc(70px + var(--safe-t));font-size:11px;color:var(--paper-dim);text-shadow:0 1px 3px #000;pointer-events:none;display:none;max-width:44vw;line-height:1.6}
-
-/* 死亡 / 勝利 */
-#dead,#won{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:36px;text-align:center}
-#dead{background:rgba(20,20,20,.55);-webkit-backdrop-filter:grayscale(1) brightness(.75);backdrop-filter:grayscale(1) brightness(.75)}
-#dead.show,#won.show{display:flex;animation:fadein .8s ease-out}
-@keyframes fadein{from{opacity:0}}
-#dead h2{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(34px,10vw,54px);letter-spacing:.18em;color:#e8e8e8;text-shadow:0 3px 12px #000}
-#dead h2 small{display:block;font-size:13px;letter-spacing:.5em;color:#9a9a9a;margin-top:14px;font-weight:500}
-#again,#againStory{min-width:200px;min-height:56px;border-radius:3px;border:1px solid #bbb;background:rgba(0,0,0,.5);color:#fff;font-family:var(--serif);font-weight:900;font-size:20px;letter-spacing:.3em}
-#won{background:radial-gradient(circle at 50% 45%,rgba(255,236,170,.3),rgba(8,10,16,.72) 70%)}
-#won{padding:24px 22px;gap:28px;overflow-y:auto}
-#won h2{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(56px,17vw,96px);letter-spacing:.24em;text-indent:.24em;color:var(--gold-hi);text-shadow:0 0 30px rgba(255,236,170,.8),0 3px 8px #000}
-#won p{margin:-12px 0 0;max-width:520px;text-wrap:pretty;font-family:var(--serif);font-weight:700;font-size:clamp(18px,4.8vw,24px);line-height:1.8;letter-spacing:.04em;color:#fff3d6;text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.9)}
-#won .nw{white-space:nowrap}
-#won h2+p{margin-top:0}
-#won p.copy{margin-top:0;font-family:inherit;font-weight:400;font-size:12px;color:rgba(255,240,210,.6);letter-spacing:.06em}
-#won .row{gap:10px;display:flex}
-#won button,#won a{min-height:52px;padding:0 22px;border-radius:3px;border:1px solid var(--gold);background:rgba(0,0,0,.5);font-size:16px;color:var(--paper);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-#won .ext,#dead .ext{min-width:min(78vw,300px);min-height:54px}
-#won #chronicle{background:linear-gradient(180deg,#f7da8c,#c38c2a);color:#1d1404;border-color:#fff1c0;font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.12em;box-shadow:0 0 30px rgba(255,226,150,.6)}
-#won .col{display:flex;flex-direction:column;gap:12px;align-items:center}
-#won .jiuping,#dead .jiuping{border-color:#7fb4e8;background:linear-gradient(180deg,rgba(38,82,140,.85),rgba(14,34,66,.9));color:#eaf4ff;font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.12em;box-shadow:0 0 24px rgba(120,180,240,.35);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0 22px;border-radius:3px;border-style:solid;border-width:1px}
-#dead{gap:30px;padding:24px 18px}
-#dead .col{display:flex;flex-direction:column;gap:12px;align-items:center;width:min(100%,420px)}
-#dead .row{display:flex;gap:10px;width:100%}
-#dead .row>*{flex:1;min-width:0}
-#dead #again,#dead #againStory{min-width:0;min-height:56px;padding:0 8px;font-size:18px;letter-spacing:.12em}
-#dead .chronicle{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px;border-radius:3px;border:1px solid #fff1c0;background:linear-gradient(180deg,#f7da8c,#c38c2a);color:#1d1404;font-family:var(--serif);font-weight:900;font-size:18px;letter-spacing:.1em;box-shadow:0 0 24px rgba(255,226,150,.45)}
-#dead .ext{min-width:0;min-height:54px;font-size:17px;padding:0 8px}
-/* 密技回血的金光 */
-#heal{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 80% 70% at 50% 55%,rgba(255,240,180,.45),rgba(255,210,110,.18) 55%,rgba(255,200,80,0) 80%)}
-
-/* ---------- 故事開場 ---------- */
-#storyScr{background:#000;overflow:hidden}
-#storyScr::before{display:none}
-.st-stage{position:absolute;inset:0;display:flex;align-items:center;overflow:hidden}
-#stPan{position:relative;flex:none;height:max(100%,calc(100vw / 1.5));aspect-ratio:3/2;transform-origin:70% 50%;will-change:transform}
-#stPan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#stFx,#stGL{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#stGL{visibility:hidden}
-.st-label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--serif);font-weight:900;font-size:clamp(13px,1.9vh,19px);letter-spacing:.18em;padding:5px 10px 5px 12px;
-  border:1px solid;border-radius:2px;background:rgba(0,0,0,.58);opacity:0;transition:opacity 1.4s ease}
-.st-label.good{color:#fff0bd;border-color:rgba(255,226,150,.75);box-shadow:0 0 16px rgba(255,220,140,.35)}
-.st-label.bad{color:#ffb0a2;border-color:rgba(255,90,70,.65)}
-.st-label.show{opacity:1}
-.st-shade{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.85) 100%),radial-gradient(130% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
-#crawlBox{position:absolute;left:0;right:0;bottom:44px;height:58%;overflow:hidden;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 84%,transparent 100%)}
-#crawl{max-width:560px;margin:0 auto;padding:0 28px;text-align:center;font-family:var(--serif);font-weight:700;font-size:clamp(19px,2.8vh,28px);line-height:1.85;letter-spacing:.06em;color:#fff6e2;
-  text-shadow:0 2px 6px #000,0 0 22px rgba(0,0,0,.95);will-change:transform;transform:translateY(100vh)}
-#crawl p{margin:0 0 1em}
-#crawl .big{font-size:1.25em;color:#ffe39a;letter-spacing:.14em}
-.st-top{position:absolute;top:calc(12px + var(--safe-t));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
-.st-top button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,236,170,.45);background:rgba(0,0,0,.5);color:#fff3d6;font-size:14px;backdrop-filter:blur(4px)}
-#stEnd{position:absolute;left:0;right:0;bottom:calc(30px + var(--safe-b));display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
-#stEnd.show{opacity:1;pointer-events:auto}
-#stEnd p{margin:0;font-size:14px;color:#fff0c8;text-shadow:0 1px 4px #000;letter-spacing:.06em}
-#stEnd p b{font-size:20px;color:#ffe39a}
-#beginBtn{min-width:min(80vw,320px);min-height:64px;border-radius:3px;border:1px solid #fff1c0;background:linear-gradient(180deg,#f7da8c,#c38c2a);color:#1d1404;
-  font-family:var(--serif);font-weight:900;font-size:24px;letter-spacing:.3em;box-shadow:0 0 0 3px rgba(244,207,116,.25),0 0 40px rgba(255,226,150,.6);animation:breath 2.2s ease-in-out infinite}
-.st-credit{position:absolute;left:0;right:0;bottom:0;margin:0;padding:14px 12px calc(6px + var(--safe-b));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.85) 45%);text-align:center;font-size:10px;line-height:1.5;color:rgba(255,240,210,.62);text-shadow:0 1px 3px #000;letter-spacing:.03em}
-.st-credit a{color:rgba(255,226,150,.85)}
-#stEnd{bottom:calc(52px + var(--safe-b))!important}
-.hpinfo{font-size:14px;color:var(--paper-dim);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.25)}
-.hpinfo b{color:var(--gold-hi);font-size:18px}
-.hpinfo button{flex:none;background:none;border:1px solid var(--line);border-radius:3px;color:var(--gold-hi);min-height:40px;padding:0 12px;font-size:13px}
-#micHelp{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72)}
-#micHelp.show{display:flex}
-#micHelp .box{max-width:400px;width:100%;background:var(--ink-2,#151821);border:1px solid var(--gold,#c99532);border-radius:6px;padding:22px 22px 18px;color:var(--paper,#f3ead6)}
-#micHelp h3{margin:0 0 10px;font-family:var(--serif);font-size:22px;color:var(--gold-hi,#ffe39a)}
-#micHelp p,#micHelp li{font-size:15px;line-height:1.7}
-#micHelp ol{margin:8px 0 16px;padding-left:1.4em}
-#micHelp .act{display:flex;flex-direction:column;gap:10px}
-/* ---------- 開始前：安全須知＋免責聲明（必須確認） ---------- */
-#gate{position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));background:rgba(5,3,3,.92)}
-#gate.show{display:flex}
-#gate .box{max-width:480px;width:100%;margin:auto;background:var(--ink-2);border:1px solid var(--gold);border-radius:8px;padding:22px 20px 18px;color:var(--paper)}
-#gate h2{margin:0 0 4px;font-family:var(--serif);font-weight:900;font-size:24px;color:var(--gold-hi);letter-spacing:.06em}
-#gate .sub{margin:0 0 14px;font-size:13px;color:var(--paper-dim)}
-.safety{border:2px solid var(--cinnabar-hi);background:rgba(200,32,28,.14);border-radius:6px;padding:14px 14px 10px;margin:0 0 14px}
-.safety h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:900;font-size:19px;color:#ffd9cf;letter-spacing:.06em}
-.safety h3::before{content:"⚠";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--cinnabar-hi);color:#fff;font-size:16px;flex:none}
-.safety ul{margin:0;padding:0;list-style:none}
-.safety li{position:relative;padding:6px 0 6px 22px;font-size:15px;line-height:1.6;border-top:1px dashed rgba(255,120,100,.25)}
-.safety li:first-child{border-top:0}
-.safety li::before{content:"●";position:absolute;left:4px;top:7px;font-size:10px;color:var(--cinnabar-hi)}
-.safety li b{color:#fff}
-.disclaimer{border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-height:34vh;overflow-y:auto;background:#0a0807;margin:0 0 14px}
-.disclaimer h3{margin:0 0 6px;font-size:16px;color:var(--gold-hi)}
-.disclaimer ol{margin:0;padding-left:1.3em}
-.disclaimer li{font-size:13px;line-height:1.7;color:var(--paper-dim);margin:2px 0}
-.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6;margin:0 0 10px;cursor:pointer}
-.agree input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--gold)}
-#gate .act{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-#gate .err{min-height:0}
-.sitecopy{position:fixed;left:0;right:0;bottom:calc(4px + var(--safe-b));z-index:20;text-align:center;font-size:11px;color:rgba(255,240,210,.5);pointer-events:none;letter-spacing:.06em}
-body.playing .sitecopy,body.story .sitecopy{display:none}
-/* ---------- 首頁主視覺：滅邪劍、劍鞘、九評共產黨（img/hero.jpg）＋會動的金光 ---------- */
-#loginScr{background:#0b0807}
-.hero-art{--ah:min(calc(66vh - 44px),600px);--aw:calc(var(--ah) * 1.7768);position:relative;height:calc(var(--ah) + 44px);overflow:hidden;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 82%,transparent 100%)}
-.hero-art .art{position:absolute;bottom:0;left:50%;width:var(--aw);height:var(--ah);transform:translateX(-49%);
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 12%,#000 88%,transparent 100%)}
-.hero-art::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(44px + var(--ah) * .12);pointer-events:none;background:linear-gradient(to bottom,#0b0807 0,#0b0807 44px,rgba(11,8,7,0) 100%)}
-@media (max-width:700px){.hero-art{--aw:200vw;--ah:calc(200vw / 1.7768)}.hero-art .art{-webkit-mask-image:none;mask-image:none}}
-.art img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.art>i,.a-sparks{position:absolute;pointer-events:none;mix-blend-mode:screen}
-.a-glow{left:57%;top:21%;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,238,170,.85),rgba(255,196,80,.35) 40%,rgba(255,170,40,0) 72%);animation:aglow 3.4s ease-in-out infinite}
-@keyframes aglow{0%,100%{opacity:.25;scale:.9}50%{opacity:.55;scale:1.08}}
-.a-rays{left:57%;top:21%;width:70%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:.5;
-  background:repeating-conic-gradient(from 0deg,rgba(255,215,120,.55) 0deg 2.2deg,transparent 2.2deg 11deg);
-  -webkit-mask:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.45) 35%,transparent 70%);mask:radial-gradient(closest-side,#000 6%,rgba(0,0,0,.45) 35%,transparent 70%);
-  animation:arays 60s linear infinite}
-@keyframes arays{to{rotate:360deg}}
-.a-sheen{left:55.3%;top:1.5%;width:3.4%;height:50%;clip-path:polygon(50% 0,100% 6%,100% 100%,0 100%,0 6%);overflow:hidden}
-.a-sheen::before{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(to bottom,transparent,rgba(255,250,220,.95),transparent);animation:asheen 4s ease-in-out infinite}
-@keyframes asheen{0%{transform:translateY(0)}55%,100%{transform:translateY(440%)}}
-.a-sparks{inset:0;overflow:hidden}
-.a-sparks i{position:absolute;bottom:8%;width:.32%;aspect-ratio:1;min-width:3px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 8px 2px rgba(255,200,100,.8);opacity:0;animation:aspark 6s linear infinite}
-.a-sparks i:nth-child(1){left:50%}.a-sparks i:nth-child(2){left:62%;animation-delay:.7s;animation-duration:7s}
-.a-sparks i:nth-child(3){left:44%;animation-delay:1.4s}.a-sparks i:nth-child(4){left:66%;animation-delay:2.1s;animation-duration:5.2s}
-.a-sparks i:nth-child(5){left:55%;animation-delay:2.8s}.a-sparks i:nth-child(6){left:38%;animation-delay:3.5s;animation-duration:6.8s}
-.a-sparks i:nth-child(7){left:70%;animation-delay:4.2s}.a-sparks i:nth-child(8){left:59%;animation-delay:4.9s;animation-duration:5.6s}
-.a-sparks i:nth-child(9){left:47%;animation-delay:1.1s;animation-duration:7.4s}.a-sparks i:nth-child(10){left:64%;animation-delay:.3s;animation-duration:6.2s}
-.a-sparks i:nth-child(11){left:52%;animation-delay:3.1s;animation-duration:5.4s}.a-sparks i:nth-child(12){left:41%;animation-delay:5.3s}
-@keyframes aspark{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}100%{opacity:0;transform:translate(1.4vw,calc(var(--ah) * -.7))}}
-.hero-kicker{z-index:2;position:absolute;top:calc(16px + var(--safe-t));left:0;right:0;justify-content:center;margin:0;text-shadow:0 1px 4px #000}
-.hero-kicker::after{display:none}
-.hero-wrap{min-height:auto;margin-top:-50px;padding-top:0;padding-bottom:calc(44px + var(--safe-b));text-align:center;z-index:2}
-.hero-t{font-family:var(--serif);font-weight:900;font-size:clamp(52px,15vw,76px);line-height:1.05;margin:0;letter-spacing:.22em;text-indent:.22em;
-  background:linear-gradient(180deg,#fff6dc 10%,#f4cf74 55%,#b97c1e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 22px rgba(255,200,100,.35))}
-.hero-t em{font-style:normal}
-.hero-lede{font-family:var(--serif);font-weight:500;font-size:clamp(14px,3.9vw,17px);line-height:1.8;margin:8px 0 0;color:var(--paper-dim);letter-spacing:.12em}
-.btn.go{min-height:60px;font-size:24px;letter-spacing:.6em;text-indent:.6em;box-shadow:0 0 0 3px rgba(244,207,116,.2),0 0 34px rgba(255,214,120,.45);animation:breath 2.2s ease-in-out infinite}
-.hero-wrap .panel{margin-top:0;padding-top:22px}
-#loginScr .note:empty{display:none}
-@media (prefers-reduced-motion:reduce){.a-glow,.a-rays,.a-sheen::before,.a-sparks i,.btn.go{animation:none}}
-@media (prefers-reduced-motion:reduce){#startBtn:not(:disabled),#beginBtn{animation:none}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="theme-color" content="#ff5fa2" />
+  <title>AR 遊樂運動場</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎡%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
-
-<!-- 開始前：安全須知＋免責聲明，必須勾選同意才能開始 -->
-<div id="gate" class="show" role="dialog" aria-modal="true" aria-labelledby="gateT">
-  <div class="box">
-    <h2 id="gateT">開始前，請先閱讀</h2>
-    <p class="sub">赤龍斬是用手機鏡頭在真實環境裡進行的 AR 遊戲，請先確認以下事項。</p>
-    <section class="safety" aria-labelledby="gateSafeT">
-      <h3 id="gateSafeT">安全須知</h3>
-      <ul>
-        <li><b>先清出空曠的場地</b>：身邊至少 3 公尺內沒有人、家具、牆角、玻璃或寵物。</li>
-        <li><b>不要在危險地點玩</b>：馬路、停車場、樓梯、陽台、水邊、月台、施工處或人多的地方都不行。</li>
-        <li><b>建模時要慢慢走動</b>：走之前先看清楚腳下，只在清空的範圍內小步慢走，不要快走或倒退走。</li>
-        <li><b>戰鬥時以原地轉身為主</b>，不要邊跑邊看手機；要走遠一點時先放下手機，看清楚地面再走。</li>
-        <li><b>閃火球時小步移動</b>，不要奔跑、跳躍或突然後退，小心絆倒或撞到東西。</li>
-        <li><b>兒童請由大人陪同</b>；覺得頭暈、眼睛累、不舒服就立刻停下休息。</li>
-        <li><b>對閃光敏感或有癲癇病史者請勿遊玩</b>：遊戲有火光、爆炸閃光與畫面震動。</li>
-        <li>注意音量，戴耳機時仍要聽得見周遭聲音；手機發燙或電量太低時請先暫停。</li>
-      </ul>
+  <div id="app">
+    <!-- 載入中 -->
+    <section id="screen-loading" class="screen active">
+      <div class="center"><div class="logo-bounce">🎡</div><p>載入中…</p></div>
     </section>
-    <section class="disclaimer" aria-labelledby="gateDiscT" tabindex="0">
-      <h3 id="gateDiscT">免責聲明</h3>
-      <ol>
-        <li>本遊戲需要玩家在真實空間中轉身、移動。遊玩時請自行注意周遭環境與人身安全；因遊玩而發生的跌倒、碰撞、受傷、財物或手機損壞等，由玩家自行負責，本遊戲製作者不負任何賠償責任。</li>
-        <li>未成年人請在父母或監護人同意並陪同下遊玩，由監護人負責看顧。</li>
-        <li>遊戲會使用手機鏡頭（AR 定位）與麥克風（喊「御劍術」）。鏡頭畫面只用於在手機上即時顯示與定位，本遊戲不會錄影或保存；語音辨識由瀏覽器提供，可能依瀏覽器的設定把語音送到其服務處理。不想使用麥克風，可以改按畫面上的「御劍術」按鈕。</li>
-        <li>遊戲中的邪龍、戰鬥與特效為藝術創作與象徵表現；故事內容表達製作者對真實事件的觀點。</li>
-        <li>遊戲中的外部連結（如「法輪功大事記」「九評共產黨」）連到第三方網站，其內容由各該網站負責。</li>
-        <li>本遊戲依現狀提供，可能因手機型號、瀏覽器或網路狀況而無法正常執行，製作者不保證在所有裝置上都能運作。</li>
-        <li>按下「我同意，開始」即表示你已閱讀並同意以上安全須知與免責聲明。</li>
-      </ol>
-    </section>
-    <label class="agree"><input type="checkbox" id="gateChk"> 我已閱讀並了解安全須知與免責聲明，願意自行注意安全並承擔遊玩風險。</label>
-    <div class="act">
-      <button type="button" class="btn primary" id="gateOk" disabled>我同意，開始</button>
-      <button type="button" class="btn ghost" id="gateNo">不同意，離開</button>
-      <p class="note" id="gateMsg" role="status"></p>
-    </div>
-  </div>
-</div>
 
-<!-- 登入（首頁） -->
-<section id="loginScr" class="screen show" aria-labelledby="t1">
-  <div class="hero-art" role="img" aria-label="出鞘的滅邪古劍放出金光，旁邊是劍鞘與《九評共產黨》">
-    <div class="art">
-      <img src="img/hero.jpg" alt="" fetchpriority="high">
-      <i class="a-rays"></i><i class="a-glow"></i><i class="a-sheen"></i>
-      <span class="a-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    </div>
-    <p class="kicker hero-kicker">實境擴增場域座標系統</p>
-  </div>
-  <div class="wrap hero-wrap">
-    <h1 id="t1" class="hero-t">赤<em>龍</em>斬</h1>
-    <p class="hero-lede">持滅邪之劍，明九評之理<br>以周遭真實景物為座標，在你眼前斬龍</p>
-    <form class="panel" id="loginForm" novalidate>
-      <div id="fbArea" style="display:none;flex-direction:column;gap:12px">
-        <button type="button" class="btn" id="gLogin">用 Google 帳號登入</button>
-        <div class="or">或用 Email</div>
-        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email"></div>
-        <div class="field"><label for="pw">密碼（至少 6 個字元）</label><input id="pw" type="password" autocomplete="current-password"></div>
-        <div class="row"><button type="submit" class="btn primary" id="eLogin">登入</button><button type="button" class="btn" id="eSignup">註冊</button></div>
-        <div class="or">或</div>
+    <!-- 登入 -->
+    <section id="screen-login" class="screen">
+      <button class="chip btn-sound corner" aria-label="聲音開關">🔊</button>
+      <div class="hero">
+        <div class="tent"></div>
+        <h1 class="brand">AR<br />遊樂運動場</h1>
+        <p class="tagline">把公園廣場、操場變成岩漿迷宮！<br />閃石球、蹲滾輪、跳岩漿、躲火球 🔥</p>
+        <button id="btn-google" class="btn btn-google"><span class="g">G</span> 使用 Google 帳號登入 / 註冊</button>
+        <div class="or-line"><span>或用 Email</span></div>
+        <form id="email-form" class="email-form" novalidate>
+          <input id="email-input" type="email" autocomplete="email" inputmode="email" placeholder="Email" required />
+          <input id="pw-input" type="password" autocomplete="current-password" placeholder="密碼（至少 6 個字）" minlength="6" required />
+          <div class="email-btns">
+            <button type="submit" id="btn-email-login" class="btn btn-primary">登入</button>
+            <button type="button" id="btn-email-signup" class="btn btn-ghost">註冊新帳號</button>
+          </div>
+          <button type="button" id="btn-forgot" class="link-btn">忘記密碼？</button>
+        </form>
+        <button id="btn-guest" class="btn btn-ghost">⚡ 免登入，馬上試玩</button>
+        <button id="btn-school-login" class="btn btn-ghost">🏫 學校帳號登入（學生、老師）</button>
+        <p class="note">註冊後可以保存闖關紀錄、看每週消耗的卡路里和運動建議</p>
+        <p id="login-msg" class="note"></p>
       </div>
-      <button type="button" class="btn primary go" id="guest">開始</button>
-      <div class="err" id="loginErr" role="alert"></div>
-      <p class="note" id="loginNote"></p>
-    </form>
-  </div>
-</section>
+    </section>
 
-<!-- 故事開場 -->
-<section id="storyScr" class="screen" aria-label="赤龍斬的故事">
-  <div class="st-stage">
-    <div id="stPan">
-      <img id="stImg" crossorigin="anonymous" src="img/story-v2.jpg" alt="右邊是沐浴在金光中、單掌立於胸前的大法弟子；左邊是肩上趴著癩蝦蟆精的迫害元兇、610 辦公室的人員和地獄小鬼，背後是一條用紅線操控著他們的紅色邪龍；底下是中國地圖">
-      <canvas id="stGL" aria-hidden="true"></canvas>
-      <canvas id="stFx" aria-hidden="true"></canvas>
-      <span class="st-label good" style="left:76%;top:17%" data-at="0.06">大法弟子</span>
-      <span class="st-label bad" style="left:31%;top:21%" data-at="0.3">迫害元兇</span>
-      <span class="st-label bad" style="left:15%;top:23%" data-at="0.34">癩蝦蟆精</span>
-      <span class="st-label bad" style="left:47%;top:31%" data-at="0.38">610 辦公室</span>
-      <span class="st-label bad" style="left:24%;top:58%" data-at="0.42">地獄小鬼</span>
-      <span class="st-label bad" style="left:52%;top:9%" data-at="0.52">邪龍</span>
+    <!-- 學校帳號登入 -->
+    <section id="screen-school-login" class="screen">
+      <header class="topbar"><button class="chip" id="btn-sl-back">← 返回</button></header>
+      <div class="card form-card">
+        <h2>🏫 學校帳號登入</h2>
+        <form id="school-login-form" autocomplete="on">
+          <label class="lbl">學校<select id="sl-school" required><option value="">載入中…</option></select></label>
+          <div class="lbl">身分
+            <div class="seg wide-seg" id="sl-role">
+              <input type="radio" name="sl-role" id="sl-r-s" value="student" checked /><label for="sl-r-s">🎒 學生</label>
+              <input type="radio" name="sl-role" id="sl-r-m" value="manager" /><label for="sl-r-m">🏫 學校管理者</label>
+            </div>
+          </div>
+          <label class="lbl"><span id="sl-acc-label">學號</span><input id="sl-account" autocomplete="username" autocapitalize="off" spellcheck="false" required /></label>
+          <label class="lbl">密碼<input id="sl-pw" type="password" autocomplete="current-password" required /></label>
+          <button class="btn btn-primary" type="submit" id="btn-sl-go">登入</button>
+          <p id="sl-msg" class="form-msg"></p>
+          <p class="muted small">學號和初始密碼由學校提供；忘記密碼請找學校老師重設。<br>學生登入後也可以綁定自己的 Gmail，之後用 Google 登入也會進到學生帳號。</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- 學校後台：學生名單、統計、報表 -->
+    <section id="screen-school" class="screen wide">
+      <header class="topbar">
+        <button class="chip" id="btn-sc-back">← 回後台</button>
+        <span class="topbar-right"><button class="chip" id="btn-sc-pw">🔑 修改密碼</button><button class="chip" id="btn-sc-logout">登出</button></span>
+      </header>
+      <div class="card school-head">
+        <div class="emo">🏫</div>
+        <div><h2 id="sc-name">學校</h2><p id="sc-meta" class="muted small"></p></div>
+        <button class="chip" id="btn-sc-rename">✏️ 修改學校名稱</button>
+      </div>
+      <div class="card">
+        <h3>📅 統計期間</h3>
+        <div class="tabs" id="sc-period">
+          <button class="chip active" data-period="all">全部</button><button class="chip" data-period="today">今天</button><button class="chip" data-period="week">本週</button><button class="chip" data-period="month">本月</button><button class="chip" data-period="custom">自訂</button>
+        </div>
+        <div id="sc-custom" class="row2 hidden">
+          <label class="lbl">從<input type="date" id="sc-from" /></label>
+          <label class="lbl">到<input type="date" id="sc-to" /></label>
+        </div>
+      </div>
+      <div class="stat-grid" id="sc-summary"></div>
+      <div class="card">
+        <div class="sc-toolbar">
+          <h3>🎒 學生名單</h3>
+          <div class="sc-btns">
+            <button class="chip" id="btn-sc-add">➕ 新增學生</button>
+            <button class="chip" id="btn-sc-import">📤 匯入學生名單</button>
+            <button class="chip strong" id="btn-sc-export">📊 匯出報表（Excel）</button>
+          </div>
+        </div>
+        <input id="sc-q" class="sc-search" type="search" placeholder="🔍 搜尋學號或姓名" />
+        <p class="muted small">點標題可以排序，點學生可以看每一次的遊玩紀錄、修改資料或重設密碼。</p>
+        <div class="table-wrap"><table class="sc-table" id="sc-table"></table></div>
+      </div>
+    </section>
+
+    <!-- 個人資料設定 -->
+    <section id="screen-setup" class="screen">
+      <div class="card form-card">
+        <h2>🎟️ 建立你的玩家資料</h2>
+        <form id="profile-form" autocomplete="off">
+          <label>暱稱<input name="nickname" maxlength="20" required placeholder="例如：岩漿忍者" /></label>
+          <label>性別
+            <div class="seg" id="gender-seg">
+              <input type="radio" name="gender" id="g-m" value="male" /><label for="g-m">男</label>
+              <input type="radio" name="gender" id="g-f" value="female" /><label for="g-f">女</label>
+              <input type="radio" name="gender" id="g-o" value="other" checked /><label for="g-o">不透露</label>
+            </div>
+          </label>
+          <div class="row2">
+            <label>身高 (公分)<input name="heightCm" type="number" min="80" max="230" step="0.1" required inputmode="decimal" /></label>
+            <label>體重 (公斤)<input name="weightKg" type="number" min="20" max="250" step="0.1" required inputmode="decimal" /></label>
+          </div>
+          <p class="locked-note hidden" id="lock-note">🏫 身高、體重由學校設定，要修改請找學校老師。</p>
+          <div class="bmi-live" id="bmi-live">BMI：—</div>
+          <button class="btn btn-primary" type="submit">儲存，出發！</button>
+          <button class="btn btn-ghost" type="button" id="btn-setup-cancel">取消</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 運動場選單 -->
+    <section id="screen-menu" class="screen">
+      <nav class="main-tabs" role="tablist">
+        <button class="mtab active" data-tab="play" role="tab">🎪 運動場</button>
+        <button class="mtab" data-tab="design" role="tab">🛠️ 設計區</button>
+      </nav>
+      <header class="topbar">
+        <div class="me"><div class="avatar" id="menu-avatar">🙂</div><div><b id="menu-name">玩家</b><small id="menu-sub"></small></div></div>
+        <div class="actions"><button class="chip btn-sound" aria-label="聲音開關">🔊</button><button class="chip hidden" id="btn-to-admin">🛡️ 後台</button><button class="chip" id="btn-to-profile">📊 個人資料</button><button class="chip" id="btn-logout">登出</button></div>
+      </header>
+      <div id="venue-banner" class="card venue-banner hidden"></div>
+      <div class="card guest-cta guest-only hidden">
+        <div><b>🎟️ 你正在用訪客身分試玩</b><p class="muted small">註冊後就能保存闖關紀錄、看每週卡路里和專屬運動建議。試玩的紀錄會一起帶過去。</p></div>
+        <button class="btn btn-primary" data-signup>免費註冊帳號</button>
+      </div>
+      <h2 class="section-title">選擇運動場 🎪</h2>
+      <div class="card search-card">
+        <div class="search-row">
+          <input id="lv-q" type="search" enterkeyhint="search" maxlength="40" placeholder="🔍 搜尋關卡名稱或設計者" aria-label="搜尋運動場" />
+          <select id="lv-by" aria-label="搜尋範圍"><option value="all">全部</option><option value="name">關卡名稱</option><option value="author">設計者</option></select>
+        </div>
+        <div class="area-row" id="lv-area" role="group" aria-label="總面積">
+          <span class="area-lbl">📐 總面積</span>
+          <button class="chip active" data-area="">不限</button><button class="chip" data-area="0-50">50 m² 以下</button><button class="chip" data-area="51-100">51～100 m²</button><button class="chip" data-area="101-150">101～150 m²</button><button class="chip" data-area="151-">150 m² 以上</button><button class="chip" data-area="custom">自訂</button>
+        </div>
+        <div class="area-custom hidden" id="lv-area-custom">
+          <input id="lv-amin" type="number" min="0" max="400" inputmode="numeric" placeholder="最小" aria-label="最小面積" /><span>～</span><input id="lv-amax" type="number" min="0" max="400" inputmode="numeric" placeholder="最大" aria-label="最大面積" /><span>m²</span>
+        </div>
+        <div class="sort-row">
+          <label>排序 <select id="lv-sort"><option value="new">最新上架</option><option value="area_asc">面積：小到大</option><option value="area_desc">面積：大到小</option><option value="name">名稱</option></select></label>
+          <span id="lv-count" class="muted small"></span>
+        </div>
+      </div>
+      <h3 class="group-title" id="grp-official">⭐ 官方關卡</h3>
+      <div id="course-list" class="course-list"></div>
+      <h3 class="group-title" id="grp-user">🎨 玩家投稿</h3>
+      <div id="user-course-list" class="course-list"></div>
+      <p id="user-course-empty" class="empty-note hidden"></p>
+      <button class="btn btn-ghost hidden" id="btn-more-levels">載入更多 ▾</button>
+      <div class="safety card">
+        <b>⚠️ 安全第一</b>
+        <ul>
+          <li>只能在<b>戶外平坦的空地</b>設立關卡，例如公園廣場、操場、空曠的草地。不要在室內、馬路、停車場、樓梯或斜坡上玩。</li>
+          <li>周圍約 15 公尺內不能有車輛、水池、障礙物或人群，並請同伴在旁看顧。</li>
+          <li>畫面上的步道和機關都是虛擬的，<b>手機看不到真實的障礙物</b>，請隨時抬頭留意四周。</li>
+          <li>目前 AR 需使用支援 WebXR 的 Android Chrome（需安裝 Google Play 服務 for AR）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 運動場設計區 -->
+    <section id="screen-design" class="screen">
+      <nav class="main-tabs" role="tablist">
+        <button class="mtab" data-tab="play" role="tab">🎪 運動場</button>
+        <button class="mtab active" data-tab="design" role="tab">🛠️ 設計區</button>
+      </nav>
+      <h2 class="section-title">🛠️ 運動場設計區</h2>
+      <p class="tab-intro">像沙盒遊戲一樣，走進自己的場地擺地板、岩漿、樓梯、藤蔓、彈跳蘑菇…設計好按投稿，通過審核就會出現在「運動場」頁籤的玩家投稿裡。</p>
+      <div class="card">
+        <h3>＋ 設計新關卡</h3>
+        <div class="row2">
+          <label class="lbl">關卡名稱<input id="new-name" maxlength="40" placeholder="例如：岩漿高塔" /></label>
+          <label class="lbl">場地大小
+            <select id="new-size"><option value="6">6 × 6 公尺</option><option value="8" selected>8 × 8 公尺</option><option value="10">10 × 10 公尺</option><option value="12">12 × 12 公尺</option><option value="15">15 × 15 公尺</option></select>
+          </label>
+        </div>
+        <button class="btn btn-primary" id="btn-new-level">開始設計</button>
+        <p class="muted small">設計模式沒有重力（g = 0）：你要自己走進場地，對著「前方一格」或「腳下」擺物件，機關會照常運作，踩到岩漿也會扣血，但血扣光不會被踢出來。只有彈跳蘑菇彈起來的時候有重力，落地後又回到 0。</p>
+      </div>
+      <div class="card"><h3>📝 我的設計稿</h3><div id="draft-list" class="list"></div></div>
+      <div class="card"><h3>📤 我的投稿</h3><div id="sub-list" class="list"></div></div>
+      <div class="card">
+        <h3>📦 自訂物件（新機關）</h3>
+        <ol class="steps small">
+          <li>下載 <a id="dl-guide" href="docs/object-guide.md" download="AR運動場-物件投稿說明.md">📄 物件投稿說明</a>（<a href="docs/object-guide.html" target="_blank" rel="noopener">線上看</a>）。</li>
+          <li>把說明檔和「你想要的機關」（怎麼觸發、有什麼效果、長什麼樣子）一起傳給 <a href="https://www.tava-ai.com/zh-tw" target="_blank" rel="noopener"><b>TAVA</b></a>。</li>
+          <li>把 TAVA 提供的物件檔（<code>.arobj.json</code>）下載下來。</li>
+          <li>在這裡上傳，它就會出現在設計模式的物件列表裡。投稿關卡時會一起送審。</li>
+        </ol>
+        <label class="btn btn-ghost upload-btn">⬆️ 上傳物件檔<input type="file" id="obj-upload" accept=".json,application/json" hidden /></label>
+        <div id="obj-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 結束設計時的運動小結 -->
+    <div id="design-summary" class="modal hidden">
+      <div class="modal-box">
+        <h3>🛠️ 這次設計的運動量</h3>
+        <div id="ds-grid" class="ds-grid"></div>
+        <p class="muted small">已記錄到「我的運動紀錄」，不算過關成績。</p>
+        <button class="btn btn-primary" id="ds-ok">好</button>
+      </div>
+    </div>
+
+    <!-- 後台：投稿審核 -->
+    <section id="screen-admin" class="screen">
+      <header class="topbar"><button class="chip" id="btn-admin-back">← 回運動場</button></header>
+      <h2 class="section-title">🛡️ 後台</h2>
+      <div class="main-tabs admin-main-tabs" id="admin-main-tabs">
+        <button class="mtab active" data-pane="levels">📝 投稿審核</button><button class="mtab" data-pane="schools">🏫 學校帳號</button><button class="mtab" data-pane="venues">📍 場地 QR</button>
+      </div>
+      <div id="admin-pane-levels">
+        <div class="tabs" id="admin-tabs">
+          <button class="chip active" data-status="pending">待審核</button><button class="chip" data-status="approved">已通過</button><button class="chip" data-status="rejected">已退回</button><button class="chip" data-status="all">全部</button>
+        </div>
+        <div id="admin-list" class="list"></div>
+      </div>
+      <div id="admin-pane-schools" class="hidden">
+        <div class="card">
+          <h3>➕ 新增學校帳號</h3>
+          <form id="new-school-form" autocomplete="off" novalidate>
+            <label class="lbl">學校名稱<input name="name" maxlength="40" required placeholder="例如：快樂國小" /></label>
+            <div class="row2">
+              <label class="lbl">學校管理帳號<input name="account" maxlength="40" required placeholder="例如：happy-admin" autocapitalize="off" spellcheck="false" /></label>
+              <label class="lbl">管理密碼<input name="password" type="text" minlength="6" required placeholder="至少 6 個字" autocapitalize="off" spellcheck="false" /></label>
+            </div>
+            <button class="btn btn-primary" type="submit">建立學校帳號</button>
+            <p class="form-msg" id="new-school-msg"></p>
+          </form>
+          <p class="muted small">建立後，把「學校名稱、管理帳號、管理密碼」交給學校。學校在登入畫面按「🏫 學校帳號登入」，選學校、身分選「學校管理者」登入，就能自己匯入學生名單、改學校名稱、看統計和匯出報表。</p>
+        </div>
+        <div id="school-list" class="list"></div>
+      </div>
+      <div id="admin-pane-venues" class="hidden">
+        <div class="card">
+          <h3>➕ 新增場地</h3>
+          <p class="muted small">在場地周圍（觀眾席前方）立幾張 QR 立牌。觀眾掃 QR 就能用手機看到玩家的 AR 運動場；玩家開始前把手機貼在其中一張 QR 上記錄位置。立牌越多，四周越多位置的觀眾看得到。</p>
+          <form id="new-venue-form" autocomplete="off" novalidate>
+            <label class="lbl">場地名稱<input name="vname" maxlength="40" required placeholder="例如：快樂國小操場" /></label>
+            <div class="row2">
+              <label class="lbl">QR 立牌張數<input name="qrCount" type="number" min="1" max="12" value="4" required /></label>
+              <label class="lbl">QR 邊長（公分）<input name="qrSizeCm" type="number" min="8" max="80" step="0.5" value="15" required /></label>
+            </div>
+            <label class="lbl">QR 中心離地高度（公分）<input name="qrHeightCm" type="number" min="0" max="300" value="120" required /></label>
+            <p class="muted small">A4 紙最大印 15 公分，用 A3 可以到 22 公分。觀眾站在 QR 前 1～2.5 公尺掃最穩；QR 越大，可以站越遠。每張立牌中心離地要一樣高。</p>
+            <button class="btn btn-primary" type="submit">建立場地</button>
+            <p class="form-msg" id="new-venue-msg"></p>
+          </form>
+          <p class="muted small">建立後的步驟：① 🖨️ 列印 QR → ② 把立牌固定在場地周圍，之後不能再移動 → ③ 用 Android 手機按 📐 測量場地，把每張 QR 記錄一次 → 完成！</p>
+        </div>
+        <div id="venue-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 後台：場地 QR（現場觀看）放在 screen-admin 裡，見下方 admin-pane-venues -->
+    <!-- 後台：上帝視角檢視投稿 -->
+    <section id="screen-review" class="screen wide">
+      <header class="topbar"><button class="chip" id="btn-review-back">← 回投稿列表</button><span id="review-status" class="tag"></span></header>
+      <div class="card review-head"><h2 id="review-title">關卡</h2><p id="review-meta" class="muted small"></p></div>
+      <div class="review-view">
+        <div id="review-canvas"></div>
+        <div class="storey-tabs" id="review-storeys"></div>
+        <p class="muted small view-help">拖曳旋轉、雙指或滾輪縮放、右鍵（雙指）平移</p>
+      </div>
+      <div class="card"><h3>📊 自動檢查</h3><div id="review-check"></div></div>
+      <div class="card"><h3>🧱 使用的物件</h3><div id="review-objects"></div></div>
+      <div class="card" id="review-custom-card"><h3>📦 自訂物件</h3><div id="review-custom"></div></div>
+      <div class="card">
+        <h3>審核</h3>
+        <label class="lbl">備註（退回時會讓投稿者看到）<textarea id="review-note" rows="2" maxlength="300"></textarea></label>
+        <button class="btn btn-primary" id="btn-approve">✅ 允許通過（加入所有人可以玩的列表）</button>
+        <button class="btn btn-ghost" id="btn-reject">❌ 退回</button>
+      </div>
+    </section>
+
+    <!-- 個人資料／統計 -->
+    <section id="screen-profile" class="screen">
+      <header class="topbar"><button class="chip" id="btn-profile-back">← 回運動場</button><button class="chip" id="btn-edit-profile">✏️ 編輯資料</button></header>
+      <div class="card profile-head">
+        <div class="avatar big" id="pf-avatar">🙂</div>
+        <div><h2 id="pf-name">玩家</h2><p id="pf-meta" class="muted"></p></div>
+        <div class="bmi-badge" id="pf-bmi"><b>—</b><span>BMI</span></div>
+      </div>
+      <div class="card school-card hidden" id="pf-school"></div>
+      <div class="stat-grid" id="pf-stats"></div>
+      <div class="card"><h3>🔥 每週消耗卡路里（近 8 週）</h3><div id="pf-chart"></div></div>
+      <div class="card guest-cta guest-only hidden">
+        <div><b>📈 想長期記錄運動成果？</b><p class="muted small">訪客的紀錄只存在這台裝置，清除瀏覽器資料就會不見。註冊後會保存在雲端，換手機也看得到。</p></div>
+        <button class="btn btn-primary" data-signup>免費註冊帳號</button>
+      </div>
+      <div class="card advice"><h3>💡 運動小建議</h3><ul id="pf-advice"></ul><p class="disclaimer">以上為一般性建議，並非醫療建議；如有身體狀況或疑慮，請先諮詢醫師或專業人員。</p></div>
+      <div class="card"><h3>🕒 最近闖關紀錄</h3><div id="pf-runs" class="runs"></div></div>
+    </section>
+  </div>
+
+  <!-- 學校：匯入學生名單 -->
+  <div id="sc-import" class="modal hidden">
+    <div class="modal-box big">
+      <h3>📤 匯入學生名單</h3>
+      <p class="small left">可以上傳 Excel（.xlsx）或 CSV 檔，也可以直接從 Excel 複製貼上。欄位依序是：<b>學號、姓名、初始密碼、身高（公分）、體重（公斤）</b>，第六欄「性別」（男／女）可以不填。第一列可以是標題。</p>
+      <p class="small left"><button class="link-btn dark" id="btn-imp-template">📥 下載範本（Excel）</button></p>
+      <label class="lbl left">選擇檔案<input type="file" id="imp-file" accept=".xlsx,.xls,.csv,.txt,text/csv" /></label>
+      <label class="lbl left">或貼上名單<textarea id="imp-paste" rows="4" placeholder="S001	王小明	abc123	135	32&#10;S002	陳小美	xyz789	130.5	28"></textarea></label>
+      <label class="check left"><input type="checkbox" id="imp-overwrite-pw" /> 已經有的學號：也改成名單上的密碼（不勾就只更新姓名、身高、體重）</label>
+      <div id="imp-preview" class="imp-preview"></div>
+      <div class="bar hidden" id="imp-bar"><i></i></div>
+      <p class="form-msg" id="imp-msg"></p>
+      <div class="email-btns">
+        <button class="btn btn-ghost" id="btn-imp-cancel">取消</button>
+        <button class="btn btn-primary" id="btn-imp-go" disabled>匯入</button>
+      </div>
     </div>
   </div>
-  <div class="st-shade"></div>
-  <div id="crawlBox">
-    <div id="crawl">
-      <p class="big">這是一段真實故事。</p>
-      <p>1999 年 7 月 20 日，<br>中共開始迫害法輪功學員。</p>
-      <p>一億的大法弟子<br>面對殘酷的鎮壓，<br>大善大忍的胸懷，<br>令人感佩。</p>
-      <p>然而，這場迫害的背後，<br>卻是一隻邪龍<br>在控制著這場迫害。</p>
-      <p class="big">勇者啊，</p>
-      <p>你是否願意拿起滅邪之劍，<br>幫助大法弟子，<br>一起將赤龍斬除？</p>
+
+  <!-- 學校：學生資料（新增／修改／遊玩紀錄） -->
+  <div id="sc-student" class="modal hidden">
+    <div class="modal-box big">
+      <h3 id="st-title">學生資料</h3>
+      <div id="st-stats" class="st-stats"></div>
+      <form id="st-form" autocomplete="off" class="left" novalidate>
+        <div class="row2">
+          <label class="lbl">學號<input name="studentNo" maxlength="40" required autocapitalize="off" spellcheck="false" /></label>
+          <label class="lbl">姓名<input name="name" maxlength="30" required /></label>
+        </div>
+        <div class="row3">
+          <label class="lbl">身高（公分）<input name="heightCm" type="number" step="0.1" min="50" max="260" inputmode="decimal" /></label>
+          <label class="lbl">體重（公斤）<input name="weightKg" type="number" step="0.1" min="10" max="400" inputmode="decimal" /></label>
+          <label class="lbl">性別<select name="gender"><option value="other">不填</option><option value="male">男</option><option value="female">女</option></select></label>
+        </div>
+        <label class="lbl"><span id="st-pw-label">新密碼（不改就留空）</span><input name="password" type="text" autocapitalize="off" spellcheck="false" placeholder="至少 4 個字" /></label>
+        <p id="st-gmail" class="small muted"></p>
+        <p class="form-msg" id="st-msg"></p>
+        <div class="email-btns">
+          <button type="button" class="btn btn-ghost" id="btn-st-close">關閉</button>
+          <button type="submit" class="btn btn-primary" id="btn-st-save">儲存</button>
+        </div>
+        <div class="st-danger">
+          <button type="button" class="chip" id="btn-st-unbind">🔗 解除 Gmail 綁定</button>
+          <button type="button" class="chip danger" id="btn-st-delete">🗑️ 刪除這位學生</button>
+        </div>
+      </form>
+      <div id="st-runs-wrap" class="left">
+        <h3>🕒 遊玩紀錄</h3>
+        <div class="table-wrap"><table class="sc-table small-table" id="st-runs"></table></div>
+      </div>
     </div>
   </div>
-  <div class="st-top"><button id="muteBtn" aria-pressed="false">♪ 配樂：開</button><button id="skipStory">跳過故事</button></div>
-  <p class="st-credit">配樂：管樂合奏《不良思緒漸漸散去》（Bad Thoughts Fade Away）　作曲：Peter Bruno<br>音樂來源：<a href="https://big5.zhengjian.org/node/305115" target="_blank" rel="noopener">正見網・天音網</a>　正見網版權所有 ©1999-2026 ZHENGJIAN.ORG<br>本網站 © 2026 wingfeeling 版權所有</p>
-  <audio id="storyBgm" src="audio/bad-thoughts-fade-away.mp3" preload="auto" loop></audio>
-  <div id="stEnd">
-    <p>看完故事，你的血量提升為 <b>425</b></p>
-    <button id="beginBtn">赤龍斬開始</button>
-  </div>
-</section>
 
-<!-- 首頁 -->
-<section id="homeScr" class="screen" aria-labelledby="t2">
-  <div class="wrap">
-    <div class="userline"><span id="who"></span><button id="logout">登出</button></div>
-    <p class="kicker">赤龍斬行動　作戰須知</p>
-    <h2 id="t2" style="font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.3;margin:0">站到空曠處，<br>面向龍要出現的方向。</h2>
-    <ol class="steps">
-      <li><b>一</b><strong>環場建模</strong><span>手機舉在胸前，<i class="hl">邊小步慢走邊轉身</i>：先照一下地面，再左右慢慢走個 1～2 公尺，同時轉身把四周拍進來。手機要「看到移動」才算得出距離和地面，只站著原地轉圈很難建好。光線要夠，多照有花紋的東西（地磚、樹、家具），白牆、玻璃、鏡子比較難辨認。上方羅盤十二格全亮、建模到 100% 就完成了。</span></li>
-      <li><b>二</b><strong>赤龍斬行動開始</strong><span>按下按鈕，邪龍會出現在你前方約 10 公尺。牠每 6 秒吐一次火球，閃開它。邪龍血量剩一半以下時，會一次吐出三顆散開的火球。</span></li>
-      <li><b>三</b><strong>喊出「御劍術」</strong><span>寶劍會從手機下方，朝鏡頭方向飛出。打中龍胸前的鎌刀鎚子標誌傷害最大，每 5 秒可以用一次。</span></li>
-    </ol>
-    <div class="panel">
-      <div class="hpinfo"><span id="hpInfo"></span><button id="replayStory">重看故事</button></div>
-      <div class="status" id="support">檢查這支手機能不能用 AR…</div>
-      <button class="btn" id="micBtn">允許麥克風（喊「御劍術」用）</button>
-      <button class="btn primary" id="arBtn" disabled>進入 AR 場域</button>
-      <button class="btn ghost" id="simBtn">在模擬場景試玩（電腦／iPhone）</button>
-      <p class="note">故事配樂：管樂合奏《不良思緒漸漸散去》（Bad Thoughts Fade Away），作曲 Peter Bruno，取自 <a href="https://big5.zhengjian.org/node/305115" target="_blank" rel="noopener" style="color:var(--gold)">正見網・天音網</a>，正見網版權所有 ©1999-2026 ZHENGJIAN.ORG。</p>
-      <p class="note">戰鬥配樂：葛利格《山魔王的大殿》（In the Hall of the Mountain King，《皮爾金組曲》第一號 Op. 46 第四曲），Musopen 交響樂團演奏，錄音為公眾領域（Public Domain），取自 <a href="https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1,_Op._46_-_IV._In_the_Hall_of_the_Mountain_King_(Musopen_Symphony).flac" target="_blank" rel="noopener" style="color:var(--gold)">Wikimedia Commons</a>。</p>
-      <p class="note">AR 需要 Android 手機的 Chrome，並安裝「Google Play Services for AR」。iPhone 的瀏覽器目前不支援網頁 AR，只能用模擬場景試玩。</p>
+  <!-- 修改密碼（學生、學校管理者） -->
+  <div id="pw-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3>🔑 修改密碼</h3>
+      <form id="pw-form" class="left" novalidate>
+        <label class="lbl">目前的密碼<input name="old" type="password" autocomplete="current-password" required /></label>
+        <label class="lbl"><span id="pw-new-label">新密碼</span><input name="new1" type="password" autocomplete="new-password" required /></label>
+        <label class="lbl">再輸入一次新密碼<input name="new2" type="password" autocomplete="new-password" required /></label>
+        <p class="form-msg" id="pw-msg"></p>
+        <div class="email-btns">
+          <button type="button" class="btn btn-ghost" id="btn-pw-cancel">取消</button>
+          <button type="submit" class="btn btn-primary">修改</button>
+        </div>
+      </form>
     </div>
   </div>
-</section>
 
-<div id="micHelp" role="dialog" aria-modal="true" aria-labelledby="micHelpT"><div class="box">
-  <h3 id="micHelpT">需要允許麥克風</h3>
-  <p id="micHelpMsg">麥克風先前被拒絕了，瀏覽器不會再自動詢問。請照下面的步驟打開：</p>
-  <ol><li>點網址列左邊的 <b>ⓘ／鎖頭／調整</b> 圖示</li><li>選「<b>權限</b>」或「<b>網站設定</b>」</li><li>把「<b>麥克風</b>」改成「<b>允許</b>」</li><li>回到這裡按「重新要求權限」</li></ol>
-  <div class="act"><button class="btn primary" id="micRetry">重新要求權限</button><button class="btn ghost" id="micClose">先不用</button></div>
-</div></div>
-<footer class="sitecopy">© 2026 wingfeeling　版權所有</footer>
-
-<canvas class="gl" id="gl"></canvas>
-
-<!-- AR 畫面上的介面（WebXR dom-overlay） -->
-<div id="overlay">
-  <div id="hurt" class="passthru"></div>
-  <div id="heal" class="passthru"></div>
-  <div id="hud" class="passthru">
-    <div class="name">斬龍者<span id="hpNum">100</span></div>
-    <div class="bar" role="meter" aria-label="生命值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hpBar"><u id="hpLag"></u><i id="hpFill"></i></div>
-    <div class="dmg" id="hpDmg"></div>
+  <!-- 學生綁定 Gmail -->
+  <div id="bind-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3>🔗 綁定 Gmail</h3>
+      <p class="small left">為了確認是你本人的帳號，要登入一次那個 Gmail。綁定後：</p>
+      <ul class="small left">
+        <li>這個 Gmail 以前玩過的紀錄、投稿的關卡，都會併到你的學生帳號。</li>
+        <li>之後用這個 Gmail 按「使用 Google 帳號登入」，也會直接進到學生帳號。</li>
+      </ul>
+      <button class="btn btn-google" id="btn-bind-google"><span class="g">G</span> 用 Google 帳號確認</button>
+      <details class="small left"><summary>以前是用 Email＋密碼註冊的？</summary>
+        <form id="bind-email-form">
+          <input name="email" type="email" class="plain-input" placeholder="Email" required />
+          <input name="password" type="password" class="plain-input" placeholder="那個帳號的密碼" required />
+          <button class="btn btn-ghost" type="submit">用這個 Email 帳號確認</button>
+        </form>
+      </details>
+      <p class="form-msg" id="bind-msg"></p>
+      <button class="btn btn-ghost" id="btn-bind-cancel">取消</button>
+    </div>
   </div>
-  <div id="tools"><button class="tool" id="modelBtn" aria-pressed="false">模型</button><button class="tool" id="exitBtn">離開</button></div>
-  <div id="scan" class="passthru">
-    <svg viewBox="-70 -70 140 140" aria-hidden="true"><g id="segs"></g><polygon class="needle" id="needle" points="0,-64 -5,-54 5,-54"/>
-      <text class="pct" id="scanPct" y="6" text-anchor="middle">0</text><text class="pctl" y="22" text-anchor="middle">建模％</text></svg>
-    <div class="msg" id="scanMsg">鏡頭先往下照地面，再小步慢慢走動</div>
-    <div class="facts" id="scanFacts"></div>
-  </div>
-  <div id="toast" class="passthru"></div>
-  <div id="heard" class="passthru"></div>
-  <div id="stick"><i></i></div>
-  <div id="simHelp" class="passthru">拖曳畫面轉頭・WASD／搖桿移動・空白鍵＝御劍術</div>
-  <button id="startBtn" disabled>赤龍斬行動開始</button>
-  <button id="mic" aria-pressed="false"><i></i><span id="micTxt">語音：關</span></button>
-  <div id="skill"><button id="swordBtn" aria-label="施放御劍術"><span class="cd" id="swordCd"></span><b>御劍術</b><span class="sec" id="swordSec"></span></button><small>說「御劍術」</small></div>
-  <div id="dead" role="alertdialog" aria-labelledby="deadT"><h2 id="deadT">你被迫害死了<small>GAME OVER</small></h2>
-    <div class="col"><div class="row"><button id="again">再一回合</button><button id="againStory">再看一次故事</button></div>
-      <div class="row"><a class="ext chronicle" href="https://www.ntdtv.com/gb/2024/07/19/a103898587.html" target="_blank" rel="noopener">法輪功大事記</a><a class="ext jiuping" href="https://www.youtube.com/playlist?list=PLaF6XA2KQtwTRRE7M1jObZOQZVBWcRGO4" target="_blank" rel="noopener">九評共產黨</a></div></div></div>
-  <div id="won" role="alertdialog" aria-labelledby="wonT"><h2 id="wonT">赤龍斬</h2><p>感謝勇者願意站出來一起斬除邪龍，但在現實中，中共現在仍在迫害<span class="nw">大法弟子。</span></p><p>您要能了解法輪功真相是大法弟子的<span class="nw">願望，</span>希望您可以花一點時間看一下<span class="nw">法輪功大事記。</span></p>
-    <div class="col"><a id="chronicle" class="ext chronicle" href="https://www.ntdtv.com/gb/2024/07/19/a103898587.html" target="_blank" rel="noopener">法輪功大事記</a><a class="ext jiuping" href="https://www.youtube.com/playlist?list=PLaF6XA2KQtwTRRE7M1jObZOQZVBWcRGO4" target="_blank" rel="noopener">九評共產黨</a></div>
-    <p class="copy">© 2026 wingfeeling　版權所有</p></div>
-</div>
 
-<script src="js/config.js"></script>
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
-</script>
-<script type="module" src="js/game.js"></script>
+  <!-- 遊戲畫面（同時也是 AR 的 DOM Overlay） -->
+  <div id="game" class="hidden">
+    <div id="game-canvas"></div>
+    <div id="hit-flash"></div>
+    <div id="lava-vignette"></div>
+
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div id="hearts" class="hearts"></div>
+        <div id="timer" class="timer">00:00.0</div>
+      </div>
+      <div id="storey" class="storey-badge">🏢 1F</div>
+      <div id="venue-live" class="venue-live hidden">📡 直播中・👀 0</div>
+      <div class="hud-counters"><span id="c-dist">🚶 0.0 m</span><span id="c-crouch">⬇️ 0</span><span id="c-jump">⬆️ 0</span></div>
+      <canvas id="minimap" width="150" height="150"></canvas>
+      <button id="btn-pause" class="pause-btn hidden" aria-label="暫停"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg><span>暫停</span></button>
+      <div id="hint" class="hint"></div>
+      <div id="toast" class="toast"></div>
+      <div id="motion-pop" class="motion-pop"></div>
+    </div>
+
+    <button id="btn-exit-game" class="exit">✕</button>
+    <button class="exit sound btn-sound" aria-label="聲音開關">🔊</button>
+    <div id="resume-count" class="resume-count hidden">3</div>
+
+    <div id="panel-pause" class="panel top hidden">
+      <h2>⏸ 暫停中</h2>
+      <p id="pause-reason" class="small muted"></p>
+      <div class="pause-row">
+        <svg class="radar" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="#f4edff" stroke="#d9c8ff" stroke-width="2"/>
+          <circle cx="60" cy="60" r="30" fill="none" stroke="#d9c8ff" stroke-dasharray="4 4"/>
+          <circle id="radar-tol" cx="60" cy="60" r="6" fill="rgba(0,230,118,.18)" stroke="#00c853" stroke-width="1.5"/>
+          <circle id="radar-dot" cx="60" cy="60" r="7" fill="#ffb300" stroke="#fff" stroke-width="2"/>
+          <path d="M60 50 L68 68 L60 63 L52 68 Z" fill="#7b3cff" stroke="#fff" stroke-width="1.5"/>
+        </svg>
+        <div>
+          <p class="small" style="margin:0">📍 請站回暫停時的位置</p>
+          <p id="pause-guide" class="guide">—</p>
+          <p id="pause-dist" class="small muted"></p>
+          <p class="small muted">地上的綠色光圈就是暫停時站的位置。</p>
+        </div>
+      </div>
+      <button id="btn-resume" class="btn btn-primary" disabled>▶ 站好了，繼續闖關（倒數 3 秒）</button>
+      <button id="btn-pause-quit" class="btn btn-ghost small-btn">結束這次闖關，回運動場選單</button>
+    </div>
+
+    <div id="panel-safety" class="panel safety-panel hidden">
+      <h2>⚠️ 闖關前安全確認</h2>
+      <p class="small">這個運動場需要約 <b id="safety-size">10 × 10 公尺</b> 的空地。手機只看得到虛擬的岩漿和機關，<b>看不到真實的障礙物</b>，所以每次開始前請先確認：</p>
+      <ul class="safety-list">
+        <li>🏞️ <b>場地必須是戶外平地</b>：公園廣場、操場、空曠草地。<br><span>✕ 室內、馬路、停車場、樓梯、斜坡、坑洞、碎石或濕滑地面</span></li>
+        <li>🚗 <b>周圍 15 公尺內淨空</b>：沒有車輛、自行車、水池、柱子、長椅、尖銳物或人群。</li>
+        <li>👀 <b>隨時抬頭看四周</b>：不要一直盯著螢幕跑，有人或動物靠近就停下來。</li>
+        <li>🧑‍🤝‍🧑 <b>請同伴在旁看顧</b>；兒童須有大人陪同。</li>
+        <li>👟 穿運動鞋、握緊手機（建議用手機掛繩），天色暗、下雨或太熱時不要玩。</li>
+        <li>❤️ 跳躍和蹲下量力而為，覺得頭暈、喘不過氣或疼痛就立刻停止。懷孕、有心血管或關節問題，請先詢問醫師。</li>
+      </ul>
+      <div id="safety-checks" class="checks">
+        <label><input type="checkbox" /> 我現在在戶外平坦的空地（例如公園廣場、操場）</label>
+        <label><input type="checkbox" /> 我已確認周圍 15 公尺內沒有車輛、水池、障礙物和人群</label>
+        <label><input type="checkbox" /> 我會隨時留意真實環境，身體不舒服就立刻停止</label>
+      </div>
+      <button id="btn-safety-ok" class="btn btn-primary" disabled>✅ 我已確認，進入關卡</button>
+      <button id="btn-safety-back" class="btn btn-ghost small-btn">回運動場選單</button>
+    </div>
+
+    <div id="panel-error" class="panel hidden">
+      <h2>😵 遊戲中斷了</h2>
+      <p id="error-msg" class="small muted"></p>
+      <p class="small">可以重新進入關卡再試一次。如果一直發生，請關掉其他 App 或分頁，讓手機有多一點記憶體。</p>
+      <button id="btn-error-retry" class="btn btn-primary">🔄 重新進入關卡</button>
+      <button id="btn-error-menu" class="btn btn-ghost">🎪 回運動場選單</button>
+    </div>
+
+    <div id="panel-intro" class="panel">
+      <h2 id="intro-title">🌋 糖果岩漿大冒險</h2>
+      <ol class="steps">
+        <li>站在約 <b id="intro-size">10 × 10 公尺</b> 的戶外平地上（公園廣場、操場）。</li>
+        <li>按「開始」，親自確認周圍是淨空的平地（手機不會幫你判斷）。</li>
+        <li>把藍色框放在空地上，站在入口前按「開始闖關」，走進入口就開始計時！</li>
+      </ol>
+      <div id="intro-std" class="std-box"></div>
+      <p id="intro-venue" class="note venue-note hidden"></p>
+      <p id="intro-ar-msg" class="note"></p>
+      <button id="btn-start-scan" class="btn btn-primary">📷 開始</button>
+      <button id="btn-preview" class="btn btn-ghost">🎮 預覽模式試玩</button>
+    </div>
+
+    <!-- 場地模式：先把手機貼在 QR 立牌上記錄位置，觀眾才看得到放在正確位置的運動場 -->
+    <div id="panel-anchor" class="panel bottom hidden">
+      <b>📍 場地定位：<span id="anchor-venue"></span></b>
+      <p class="small">走到任一張 QR 立牌，<b>手機背面的鏡頭對準 QR 中央、整支手機平貼上去</b>（螢幕朝自己、手機直拿）。選好立牌號碼，按「記錄」，保持不動 1 秒。</p>
+      <div class="chips anchor-chips" id="anchor-chips"></div>
+      <button id="btn-anchor-rec" class="btn btn-primary">📍 記錄 1 號 QR</button>
+      <p id="anchor-msg" class="small"></p>
+      <button id="btn-anchor-done" class="btn btn-primary" disabled>✅ 定位好了，去放運動場</button>
+      <button id="btn-anchor-skip" class="btn btn-ghost">這次不開放觀看</button>
+    </div>
+
+    <div id="panel-place" class="panel bottom hidden">
+      <b>📍 放置運動場</b>
+      <p class="muted small">藍色框就是運動場的範圍，會朝你面對的方向展開。確認框裡都是淨空的平地後，按下放置。</p>
+      <p id="place-info" class="small"></p>
+      <button id="btn-place" class="btn btn-primary">📍 放置運動場</button>
+    </div>
+
+    <div id="panel-ready" class="panel bottom hidden">
+      <b>🎪 運動場準備好了！</b>
+      <p class="muted small">站到入口拱門前面，按下開始後走進入口就開始計時。避開岩漿，抵達終點！</p>
+      <p class="small">🦘 可以先原地跳一下、蹲一下試試看，偵測到時畫面會顯示出來。遇到狀況隨時按左邊的 <b>暫停</b> 鍵。</p>
+      <button id="btn-go" class="btn btn-primary">🚀 開始闖關</button>
+    </div>
+
+    <!-- 設計模式操作列：常用鍵一直在，其他功能分頁、可以收合 -->
+    <div id="design-hud" class="hidden">
+      <div class="design-info"><span id="design-target">目標：—</span><span id="design-stat"></span></div>
+      <div class="design-main">
+        <button id="d-place" class="dbtn primary">📍 放置</button>
+        <button id="d-erase" class="dbtn">🧽 刪除</button>
+        <button id="d-rotate" class="dbtn">🔄 旋轉</button>
+        <button id="d-undo" class="dbtn">↩️ 復原</button>
+        <button id="d-fold" class="dbtn fold" aria-expanded="true" title="收合／展開">▼ 收合</button>
+      </div>
+      <div class="design-tabs" id="design-tabs">
+        <button class="dtab active" data-tab="objs">🧱 物件</button>
+        <button class="dtab" data-tab="target">🎯 目標位置</button>
+        <button class="dtab" data-tab="self">🧍 自己上下移動</button>
+        <button class="dtab" data-tab="more">⚙️ 其他</button>
+      </div>
+      <div class="design-pane" id="design-pane">
+        <div class="dpane" data-pane="objs">
+          <div class="palette" id="palette"></div>
+          <p class="dnote" id="d-sel-note"></p>
+        </div>
+        <div class="dpane hidden" data-pane="target">
+          <div class="drow"><span class="dlabel">放在哪裡</span>
+            <div class="seg"><button id="d-where-front" class="on">前方一格</button><button id="d-where-feet">腳下</button></div></div>
+          <div class="drow"><span class="dlabel">目標高度</span>
+            <button id="d-dy-down" class="dbtn">⬇ 下移</button><span id="d-dy" class="dy">+0</span><button id="d-dy-up" class="dbtn">⬆ 上移</button></div>
+          <p class="dnote">目標高度是「相對於你腳下」的格數；放好後藍色方框會跟著變。</p>
+        </div>
+        <div class="dpane hidden" data-pane="self">
+          <div class="drow"><span class="dlabel">我的高度</span>
+            <button id="d-float-down" class="dbtn">⬇ 下移 1 格</button><span id="d-myh" class="dy">1F</span><button id="d-float-up" class="dbtn">⬆ 上移 1 格</button></div>
+          <div class="drow"><span class="dlabel">換樓層</span>
+            <button id="d-storey-down" class="dbtn">⏬ 下一層樓</button><button id="d-storey-up" class="dbtn">⏫ 上一層樓</button></div>
+          <p class="dnote">設計模式沒有重力，可以停在空中。一層樓 = 6 格。</p>
+        </div>
+        <div class="dpane hidden" data-pane="more">
+          <div class="drow"><button id="d-save" class="dbtn">💾 儲存</button><button id="d-quit" class="dbtn warn">🚪 結束設計</button></div>
+          <p class="dnote">設計時走路、跳、蹲也會算進你的運動紀錄（不算過關成績）。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="preview-controls" class="hidden">
+      <div id="joystick"><div id="joy-knob"></div></div>
+      <div class="pv-btns"><button id="pv-reach" class="round small">舉手</button><button id="pv-jump" class="round">跳</button><button id="pv-crouch" class="round">蹲</button></div>
+      <p class="pv-help">電腦：WASD 移動、方向鍵/Q E 轉向、拖曳畫面看四周、空白鍵跳、按住 C 蹲下、R 舉手（爬藤蔓）</p>
+    </div>
+
+    <div id="overlay-fail" class="overlay hidden">
+      <div class="fail-box">
+        <div class="big-emoji">💔</div>
+        <h1>闖關失敗</h1>
+        <p id="fail-msg"></p>
+        <p id="fail-stats" class="muted"></p>
+        <button id="btn-fail-retry" class="btn btn-primary">🔄 再挑戰一次</button>
+        <button id="btn-fail-menu" class="btn btn-ghost">🎪 回運動場選單</button>
+      </div>
+    </div>
+
+    <div id="overlay-win" class="overlay hidden">
+      <canvas id="fx-canvas"></canvas>
+      <div class="win-title"><span>過</span><span>關</span><span>啦</span><span>！</span></div>
+      <button id="btn-to-results" class="btn btn-primary pop">🏆 查看結算</button>
+    </div>
+
+    <div id="panel-results" class="overlay hidden">
+      <div class="results card">
+        <h2>🏆 闖關結算</h2>
+        <div id="res-medal" class="res-medal"></div>
+        <div class="hearts small-hearts" id="res-hearts"></div>
+        <div class="res-grid" id="res-grid"></div>
+        <details class="formula"><summary>卡路里怎麼算的？</summary><div id="res-formula"></div></details>
+        <div class="guest-cta guest-only hidden"><p class="small">🎟️ 註冊帳號就能保存這次成績，追蹤每週卡路里！</p><button class="btn btn-primary" data-signup>免費註冊帳號</button></div>
+        <button id="btn-res-retry" class="btn btn-primary">🔄 再挑戰一次</button>
+        <button id="btn-res-lb" class="btn btn-ghost">🏆 看排行榜</button>
+        <button id="btn-res-menu" class="btn btn-ghost">🎪 回運動場選單</button>
+        <button id="btn-res-profile" class="btn btn-ghost">📊 看個人資料</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 排行榜 -->
+  <div id="lb-modal" class="modal hidden">
+    <div class="card lb-card">
+      <h2 id="lb-title">🏆 排行榜</h2>
+      <p id="lb-std" class="muted small"></p>
+      <ol id="lb-list" class="lb-list"></ol>
+      <div id="lb-me" class="lb-me"></div>
+      <p class="muted small">只計算 AR 正式闖關成功的最快成績，每人一筆；預覽模式不列入。</p>
+      <button class="btn btn-ghost" id="btn-lb-close">關閉</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+  <script>
+    // 若 15 秒後仍停在載入中，顯示提示，避免畫面一直卡住
+    setTimeout(function () {
+      var l = document.getElementById('screen-loading');
+      if (l && l.classList.contains('active')) l.querySelector('p').innerHTML = '載入有點久…<br><small>請確認網路連線後重新整理頁面</small>';
+    }, 15000);
+  </script>
 </body>
 </html>

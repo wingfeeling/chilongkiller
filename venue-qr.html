@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>列印場地 QR｜AR 遊樂運動場</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  body { font-family: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif; margin: 20px; color: #2a1a4a; }
+  .hint { max-width: 680px; background: #f6f0ff; border-radius: 12px; padding: 12px 16px; line-height: 1.7; }
+  .hint b { color: #7b3cff; }
+  button { font: inherit; font-weight: 800; padding: 10px 22px; border-radius: 999px; border: 0; background: #7b3cff; color: #fff; cursor: pointer; }
+  .card { break-after: page; page-break-after: always; text-align: center; padding-top: 4mm; }
+  .card:last-child { break-after: auto; page-break-after: auto; }
+  .card .num { font-size: 34pt; font-weight: 900; margin: 0 0 3mm; color: #7b3cff; }
+  .card svg { display: block; margin: 0 auto; }
+  .card .t1 { font-size: 16pt; font-weight: 800; margin: 4mm 0 1mm; }
+  .card .t2 { font-size: 11pt; margin: 0; color: #444; line-height: 1.6; }
+  .card .t3 { font-size: 9pt; color: #888; margin-top: 2mm; }
+  @media print { .hint, .noprint { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="hint noprint" id="hint">載入中…</div>
+<p class="noprint"><button onclick="print()">🖨️ 列印</button></p>
+<div id="out"></div>
+<script>
+  const id = (new URLSearchParams(location.search).get('venue') || '').toLowerCase();
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  fetch('/api/venues/' + encodeURIComponent(id)).then((r) => r.json()).then(({ venue, error }) => {
+    if (!venue) throw new Error(error || '找不到這個場地');
+    const size = venue.qrSizeCm;
+    document.getElementById('hint').innerHTML =
+      `<b>${esc(venue.name)}</b>：共 ${venue.qrCount} 張，每張一頁。<br>` +
+      `列印時請選<b>「實際大小／100%」</b>，不要選「配合頁面大小」。印好後用尺量 QR <b>黑色方塊的外緣</b>，要剛好 <b>${size} 公分</b>，不對的話觀眾看到的位置會跑掉。<br>` +
+      `QR 立牌放好、固定後，到後台按「📐 測量場地」。之後立牌就不能再移動。` +
+      (size > 15 ? `<br>⚠️ 邊長 ${size} 公分超過 A4 紙能印的大小（最大約 15 公分），請在列印設定選 <b>A3</b> 或更大的紙。` : '');
+    const out = document.getElementById('out');
+    for (let n = 1; n <= venue.qrCount; n++) {
+      const url = `${location.origin}/watch.html?v=${encodeURIComponent(venue.id)}&q=${n}`;
+      const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+      const cnt = qr.getModuleCount(), margin = 4;
+      const div = document.createElement('div'); div.className = 'card';
+      div.innerHTML = `<p class="num">${n} 號</p>` + qr.createSvgTag(10, margin * 10);
+      const svg = div.querySelector('svg');
+      const total = size * (cnt + 2 * margin) / cnt; // 含白邊；黑色方塊剛好 size 公分
+      svg.setAttribute('width', total + 'cm'); svg.setAttribute('height', total + 'cm');
+      div.insertAdjacentHTML('beforeend',
+        `<p class="t1">📱 掃我，看現場的 AR 運動場</p>` +
+        `<p class="t2">用手機相機掃描 → 按「開始觀看」→ 鏡頭對準這張 QR → 轉向場地<br>🎮 玩家：開始前把手機背面鏡頭貼在這張 QR 中央記錄位置</p>` +
+        `<p class="t3">${esc(venue.name)}｜${n} 號｜黑色方塊邊長 ${size} 公分｜請勿移動這張立牌</p>`);
+      out.appendChild(div);
+    }
+  }).catch((e) => { document.getElementById('hint').textContent = e.message; });
+</script>
+</body>
+</html>
